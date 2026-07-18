@@ -10,7 +10,7 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useBooking } from './BookingContext';
 import { villaData } from '@/lib/content';
-import { calcPrice, formatEuro, MIN_NIGHTS } from '@/lib/pricing';
+import { calcPrice, formatEuro, MIN_NIGHTS, OPEN_SEASON_LABEL } from '@/lib/pricing';
 import { disabledDays } from '@/lib/availability';
 import {
   reservationSchema,
@@ -173,7 +173,12 @@ export function BookingModal() {
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="px-6 py-6">
             {/* Calendrier */}
-            <p className="field-label">Vos dates de séjour</p>
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+              <p className="field-label mb-0">Vos dates de séjour</p>
+              <p className="text-xs text-stone">
+                Ouvert {OPEN_SEASON_LABEL} · {MIN_NIGHTS} nuits minimum
+              </p>
+            </div>
             <div className="flex justify-center rounded-ui border border-ink/10 bg-white/60 py-2">
               <DayPicker
                 mode="range"
@@ -181,6 +186,7 @@ export function BookingModal() {
                 selected={range}
                 onSelect={handleRange}
                 disabled={disabledDays}
+                excludeDisabled
                 numberOfMonths={1}
                 weekStartsOn={1}
               />
@@ -193,7 +199,12 @@ export function BookingModal() {
 
             {/* Résumé / prix */}
             <div className="mt-5 rounded-ui bg-sand p-5">
-              {price.nights > 0 ? (
+              {price.closedNights > 0 ? (
+                <p className="text-sm text-terracotta-dark">
+                  La villa est fermée sur une partie de ces dates. Elle se loue{' '}
+                  {OPEN_SEASON_LABEL}.
+                </p>
+              ) : price.nights > 0 ? (
                 <>
                   <div className="space-y-1.5 text-sm text-ink-mid">
                     <Row

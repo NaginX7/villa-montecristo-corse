@@ -2,37 +2,38 @@
 // Le prix total additionne le tarif de chaque nuit : un séjour à cheval sur
 // deux mois est donc facturé au plus juste (ex. 28 juin → 3 juillet).
 
-// ⚠️ À CONFIRMER : forfait ménage et séjour minimum n'ont pas encore été
-// communiqués par le propriétaire.
-export const CLEANING_FEE = 150; // € — PLACEHOLDER
-export const MIN_NIGHTS = 2; // PLACEHOLDER (souvent 7 en haute saison)
+export const CLEANING_FEE = 150; // € — forfait ménage, ajouté à chaque séjour
+export const MIN_NIGHTS = 6;
 
-// Tarif appliqué aux mois non communiqués (novembre → avril).
-// ⚠️ À CONFIRMER : la villa est-elle seulement louée hors saison ?
-const OFF_SEASON_RATE = 235;
+// Tarifs par nuit, en euros. Clé = mois (0 = janvier ... 11 = décembre).
+// La villa est FERMÉE de décembre à avril : ces mois n'ont volontairement
+// aucun tarif, et sont bloqués dans le calendrier (voir lib/availability.ts).
+export const NIGHTLY_RATES: Readonly<Record<number, number>> = {
+  4: 271, // mai
+  5: 306, // juin
+  6: 460, // juillet
+  7: 543, // août
+  8: 235, // septembre
+  9: 235, // octobre
+  10: 188, // novembre
+};
 
-// Tarifs par nuit, en euros. Index 0 = janvier ... 11 = décembre.
-export const NIGHTLY_RATES: readonly number[] = [
-  OFF_SEASON_RATE, // janvier    — à confirmer
-  OFF_SEASON_RATE, // février    — à confirmer
-  OFF_SEASON_RATE, // mars       — à confirmer
-  OFF_SEASON_RATE, // avril      — à confirmer
-  271, // mai
-  306, // juin
-  460, // juillet
-  543, // août
-  235, // septembre
-  235, // octobre
-  OFF_SEASON_RATE, // novembre   — à confirmer
-  OFF_SEASON_RATE, // décembre   — à confirmer
-];
+export const OPEN_SEASON_LABEL = 'de mai à novembre';
 
-// Tarif le plus bas de l'année — sert au « à partir de » affiché sur le site.
-export const PRICE_FROM = Math.min(...NIGHTLY_RATES);
+export function isMonthOpen(month: number): boolean {
+  return Object.prototype.hasOwnProperty.call(NIGHTLY_RATES, month);
+}
+
+export function isDateOpen(date: Date): boolean {
+  return isMonthOpen(date.getMonth());
+}
 
 export function pricePerNight(date: Date): number {
-  return NIGHTLY_RATES[date.getMonth()];
+  return NIGHTLY_RATES[date.getMonth()] ?? 0;
 }
+
+// Tarif le plus bas de la saison — alimente le « à partir de » du site.
+export const PRICE_FROM = Math.min(...Object.values(NIGHTLY_RATES));
 
 // Nombre de nuits entre deux dates (départ exclu).
 export function nightsBetween(checkIn: Date, checkOut: Date): number {
@@ -48,6 +49,8 @@ export type PriceBreakdown = {
   cleaningFee: number;
   total: number;
   averagePerNight: number;
+  // Nuits tombant dans un mois de fermeture : si > 0, le séjour n'est pas réservable.
+  closedNights: number;
   // Estimation du même séjour via une plateforme (frais de service ~20 %)
   platformTotal: number;
   savings: number;
@@ -60,6 +63,7 @@ export function calcPrice(checkIn: Date | null, checkOut: Date | null): PriceBre
     cleaningFee: CLEANING_FEE,
     total: 0,
     averagePerNight: 0,
+    closedNights: 0,
     platformTotal: 0,
     savings: 0,
   };
@@ -70,9 +74,14 @@ export function calcPrice(checkIn: Date | null, checkOut: Date | null): PriceBre
   if (nights <= 0) return empty;
 
   let accommodation = 0;
+  let closedNights = 0;
   const cursor = new Date(checkIn);
   for (let i = 0; i < nights; i++) {
-    accommodation += pricePerNight(cursor);
+    if (isDateOpen(cursor)) {
+      accommodation += pricePerNight(cursor);
+    } else {
+      closedNights++;
+    }
     cursor.setDate(cursor.getDate() + 1);
   }
 
@@ -80,13 +89,15 @@ export function calcPrice(checkIn: Date | null, checkOut: Date | null): PriceBre
   // Sur les plateformes, les frais de service voyageur tournent autour de 20 %.
   const platformTotal = Math.round(total * 1.2);
   const savings = platformTotal - total;
+  const openNights = nights - closedNights;
 
   return {
     nights,
     accommodation,
     cleaningFee: CLEANING_FEE,
     total,
-    averagePerNight: Math.round(accommodation / nights),
+    averagePerNight: openNights > 0 ? Math.round(accommodation / openNights) : 0,
+    closedNights,
     platformTotal,
     savings,
   };

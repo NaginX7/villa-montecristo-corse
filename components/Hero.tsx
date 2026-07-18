@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { villaData } from '@/lib/content';
-import { formatEuro, PRICE_FROM } from '@/lib/pricing';
+import { formatEuro, OPEN_SEASON_LABEL, PRICE_FROM } from '@/lib/pricing';
 import { BookingBar } from './BookingBar';
 
 const fade = {
@@ -20,6 +20,7 @@ const badges = [
   `${villaData.maxGuests} voyageurs · ${villaData.bedrooms} chambres`,
   'Plage à 500 m',
   `★ ${villaData.rating.toFixed(2).replace('.', ',')} (${villaData.reviewCount} avis)`,
+  `Ouvert ${OPEN_SEASON_LABEL}`,
 ];
 
 export function Hero() {

@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { reservationSchema } from '@/lib/reservation-schema';
-import { calcPrice, formatEuro } from '@/lib/pricing';
+import { calcPrice, formatEuro, OPEN_SEASON_LABEL } from '@/lib/pricing';
+import { isRangeAvailable } from '@/lib/availability';
 import { villaData } from '@/lib/content';
 
 export const runtime = 'nodejs';
@@ -45,6 +46,18 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
+
+  // Le calendrier bloque déjà ces dates côté client — on revalide ici, un
+  // formulaire pouvant toujours être contourné.
+  if (!isRangeAvailable(new Date(data.checkIn), new Date(data.checkOut))) {
+    return NextResponse.json(
+      {
+        error: `Ces dates ne sont pas disponibles. La villa se loue ${OPEN_SEASON_LABEL}.`,
+      },
+      { status: 422 }
+    );
+  }
+
   const fullName = `${data.firstName} ${data.lastName}`;
   const price = calcPrice(new Date(data.checkIn), new Date(data.checkOut));
 
