@@ -1,33 +1,37 @@
-// Calcul du prix d'un séjour selon la saison.
-// Les tarifs sont par nuit, en euros.
+// Tarification du séjour, mois par mois.
+// Le prix total additionne le tarif de chaque nuit : un séjour à cheval sur
+// deux mois est donc facturé au plus juste (ex. 28 juin → 3 juillet).
 
-export const CLEANING_FEE = 150; // ménage de fin de séjour, inclus dans le total
-export const MIN_NIGHTS = 2;
+// ⚠️ À CONFIRMER : forfait ménage et séjour minimum n'ont pas encore été
+// communiqués par le propriétaire.
+export const CLEANING_FEE = 150; // € — PLACEHOLDER
+export const MIN_NIGHTS = 2; // PLACEHOLDER (souvent 7 en haute saison)
 
-export type SeasonKey = 'basse' | 'moyenne' | 'haute';
+// Tarif appliqué aux mois non communiqués (novembre → avril).
+// ⚠️ À CONFIRMER : la villa est-elle seulement louée hors saison ?
+const OFF_SEASON_RATE = 235;
 
-export const SEASON_RATES: Record<SeasonKey, number> = {
-  basse: 190,
-  moyenne: 320,
-  haute: 490,
-};
+// Tarifs par nuit, en euros. Index 0 = janvier ... 11 = décembre.
+export const NIGHTLY_RATES: readonly number[] = [
+  OFF_SEASON_RATE, // janvier    — à confirmer
+  OFF_SEASON_RATE, // février    — à confirmer
+  OFF_SEASON_RATE, // mars       — à confirmer
+  OFF_SEASON_RATE, // avril      — à confirmer
+  271, // mai
+  306, // juin
+  460, // juillet
+  543, // août
+  235, // septembre
+  235, // octobre
+  OFF_SEASON_RATE, // novembre   — à confirmer
+  OFF_SEASON_RATE, // décembre   — à confirmer
+];
 
-export const SEASON_LABELS: Record<SeasonKey, string> = {
-  basse: 'Basse saison',
-  moyenne: 'Moyenne saison',
-  haute: 'Haute saison',
-};
-
-// Saison déterminée par le mois (0 = janvier ... 11 = décembre).
-export function seasonForDate(date: Date): SeasonKey {
-  const month = date.getMonth();
-  if (month === 6 || month === 7) return 'haute'; // juillet, août
-  if (month === 5 || month === 8) return 'moyenne'; // juin, septembre
-  return 'basse';
-}
+// Tarif le plus bas de l'année — sert au « à partir de » affiché sur le site.
+export const PRICE_FROM = Math.min(...NIGHTLY_RATES);
 
 export function pricePerNight(date: Date): number {
-  return SEASON_RATES[seasonForDate(date)];
+  return NIGHTLY_RATES[date.getMonth()];
 }
 
 // Nombre de nuits entre deux dates (départ exclu).
@@ -44,13 +48,11 @@ export type PriceBreakdown = {
   cleaningFee: number;
   total: number;
   averagePerNight: number;
-  // Estimation de ce que coûterait le même séjour via une plateforme (commission ~20 %)
+  // Estimation du même séjour via une plateforme (frais de service ~20 %)
   platformTotal: number;
   savings: number;
 };
 
-// Calcule le prix total en additionnant le tarif de chaque nuit (le tarif
-// peut changer si le séjour est à cheval sur deux saisons).
 export function calcPrice(checkIn: Date | null, checkOut: Date | null): PriceBreakdown {
   const empty: PriceBreakdown = {
     nights: 0,
@@ -75,7 +77,7 @@ export function calcPrice(checkIn: Date | null, checkOut: Date | null): PriceBre
   }
 
   const total = accommodation + CLEANING_FEE;
-  // Sur les plateformes, frais de service ~20 % à la charge du voyageur.
+  // Sur les plateformes, les frais de service voyageur tournent autour de 20 %.
   const platformTotal = Math.round(total * 1.2);
   const savings = platformTotal - total;
 

@@ -54,8 +54,7 @@ export const villaData = {
   bathrooms: 2,
   surface: 140, // m² habitables, de plain-pied
   landSurface: 1000, // m² de terrain clos (10 ares)
-  // TODO: tarif réel à confirmer par le propriétaire (voir lib/pricing.ts)
-  priceFrom: 190, // € / nuit (basse saison) — PLACEHOLDER
+  // Les tarifs vivent dans lib/pricing.ts (PRICE_FROM en dérive automatiquement).
   rating: 4.81,
   reviewCount: 31,
   phone: '+33 6 37 11 05 90',

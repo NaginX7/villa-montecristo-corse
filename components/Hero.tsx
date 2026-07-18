@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { villaData } from '@/lib/content';
-import { formatEuro } from '@/lib/pricing';
+import { formatEuro, PRICE_FROM } from '@/lib/pricing';
 import { BookingBar } from './BookingBar';
 
 const fade = {
@@ -88,7 +88,7 @@ export function Hero() {
           >
             <p className="text-cream/70">À partir de</p>
             <p className="font-serif text-5xl text-cream">
-              {formatEuro(villaData.priceFrom)}
+              {formatEuro(PRICE_FROM)}
               <span className="ml-2 text-xl text-cream/70">/ nuit</span>
             </p>
             <p className="mt-3 text-sm font-medium tracking-wide text-maquis-light">
