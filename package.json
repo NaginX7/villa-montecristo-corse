@@ -1,0 +1,39 @@
+{
+  "name": "villa-monte-cristo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site de location de la Villa Monte-Cristo en Corse — réservation directe sans commission.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "deploy": "vercel --prod",
+    "preview": "next build && next start"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^3.9.1",
+    "@vercel/analytics": "^1.4.1",
+    "date-fns": "^3.6.0",
+    "framer-motion": "^11.11.17",
+    "next": "^14.2.35",
+    "react": "^18.3.1",
+    "react-day-picker": "^8.10.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "^7.53.2",
+    "resend": "^4.0.1",
+    "yet-another-react-lightbox": "^3.21.7",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.6",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.35",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3"
+  }
+}

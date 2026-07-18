@@ -1,0 +1,88 @@
+'use client';
+
+import { villaData } from '@/lib/content';
+import { useBooking } from './BookingContext';
+
+const navLinks = [
+  { label: 'La Villa', href: '#about' },
+  { label: 'Équipements', href: '#amenities' },
+  { label: 'Galerie', href: '#gallery' },
+  { label: 'Avis', href: '#reviews' },
+  { label: 'Localisation', href: '#location' },
+];
+
+export function Footer() {
+  const { openBooking } = useBooking();
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="bg-ink text-cream">
+      <div className="mx-auto max-w-container px-5 py-20 sm:px-8">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
+          <div>
+            <p className="font-serif text-3xl">
+              Villa <span className="text-terracotta">{villaData.shortName}</span>
+            </p>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/60">
+              Location directe d’une villa d’exception à {villaData.location}. Meilleur
+              prix garanti, sans commission ni frais de service.
+            </p>
+            <button
+              type="button"
+              onClick={() => openBooking()}
+              className="btn-primary mt-8"
+            >
+              Réserver directement →
+            </button>
+          </div>
+
+          <div>
+            <p className="eyebrow text-cream/50">Naviguer</p>
+            <ul className="mt-5 space-y-3">
+              {navLinks.map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    className="text-sm text-cream/75 transition-colors hover:text-terracotta"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="eyebrow text-cream/50">Contact</p>
+            <ul className="mt-5 space-y-3 text-sm text-cream/75">
+              <li>
+                <a
+                  href={`tel:${villaData.phoneHref}`}
+                  className="transition-colors hover:text-terracotta"
+                >
+                  {villaData.phone}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${villaData.email}`}
+                  className="transition-colors hover:text-terracotta"
+                >
+                  {villaData.email}
+                </a>
+              </li>
+              <li className="text-cream/60">{villaData.location}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-16 flex flex-col gap-3 border-t border-cream/10 pt-8 text-xs text-cream/45 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {year} {villaData.name}. Tous droits réservés.
+          </p>
+          <p>Réservation en direct · Zéro commission · Meilleur prix garanti</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

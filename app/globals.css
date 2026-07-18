@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-sand: #f5efe6;
+  --color-sand-dark: #e8ddd0;
+  --color-terracotta: #c4714a;
+  --color-terracotta-dark: #a85a38;
+  --color-maquis: #3d5a4a;
+  --color-maquis-light: #5a7a67;
+  --color-sea: #2a6b8a;
+  --color-ink: #1a1a18;
+  --color-ink-mid: #3a3a36;
+  --color-stone: #8a857a;
+  --color-white: #fdfaf7;
+  --color-gold: #d4a97a;
+}
+
+@layer base {
+  * {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-white);
+    color: var(--color-ink);
+    font-family: var(--font-jost), 'Jost', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-cormorant), 'Cormorant Garamond', serif;
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: var(--color-terracotta);
+    color: var(--color-white);
+  }
+}
+
+@layer components {
+  /* Petites capitales utilisées pour les labels / sur-titres */
+  .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-ui bg-terracotta px-7 py-3.5 text-sm font-medium uppercase tracking-[0.12em] text-cream transition-colors duration-300 hover:bg-terracotta-dark;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-ui border border-ink/20 px-7 py-3.5 text-sm font-medium uppercase tracking-[0.12em] text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-cream;
+  }
+
+  .field-label {
+    @apply mb-2 block text-[0.7rem] font-medium uppercase tracking-[0.16em] text-stone;
+  }
+
+  .field-input {
+    @apply w-full rounded-ui border border-ink/15 bg-cream px-4 py-3 text-base text-ink outline-none transition-colors duration-200 placeholder:text-stone/60 focus:border-terracotta;
+  }
+}
+
+/* ---- react-day-picker : thème sur-mesure ---- */
+.rdp {
+  --rdp-cell-size: 40px;
+  --rdp-accent-color: var(--color-terracotta);
+  --rdp-background-color: var(--color-sand);
+  --rdp-outline: 2px solid var(--color-terracotta);
+  margin: 0;
+}
+
+.rdp-caption_label,
+.rdp-head_cell {
+  font-family: var(--font-jost), sans-serif;
+  font-weight: 500;
+}
+
+.rdp-head_cell {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-stone);
+}
+
+.rdp-day {
+  border-radius: 2px;
+  font-size: 0.9rem;
+}
+
+.rdp-day_selected,
+.rdp-day_selected:focus-visible,
+.rdp-day_selected:hover {
+  background-color: var(--color-terracotta);
+  color: var(--color-white);
+}
+
+.rdp-day_range_middle {
+  background-color: var(--color-sand-dark);
+  color: var(--color-ink);
+}
+
+.rdp-day_disabled {
+  color: var(--color-stone);
+  opacity: 0.4;
+  text-decoration: line-through;
+}

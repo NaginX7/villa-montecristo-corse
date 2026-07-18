@@ -1,0 +1,60 @@
+'use client';
+
+import { villaData } from '@/lib/content';
+import { Reveal } from './Reveal';
+
+export function LocationMap() {
+  const { lat, lng } = villaData.coordinates;
+  const embedSrc = `https://maps.google.com/maps?q=${lat},${lng}&z=12&output=embed`;
+
+  return (
+    <section id="location" className="bg-sand py-24 sm:py-32">
+      <div className="mx-auto grid max-w-container grid-cols-1 items-center gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <Reveal>
+            <p className="eyebrow text-terracotta">Localisation</p>
+          </Reveal>
+          <Reveal index={1}>
+            <h2 className="mt-4 font-serif text-4xl text-ink sm:text-5xl">
+              Au cœur du <em className="italic text-terracotta">Sud sauvage</em>
+            </h2>
+          </Reveal>
+          <Reveal index={2}>
+            <p className="mt-6 max-w-md leading-relaxed text-ink-mid">
+              {villaData.location}. Entre plages de rêve, vieille ville animée et
+              criques secrètes — tout est à portée de main.
+            </p>
+          </Reveal>
+
+          <ul className="mt-10 divide-y divide-ink/10 border-t border-ink/10">
+            {villaData.distances.map((d, i) => (
+              <Reveal key={d.name} index={i} as="li">
+                <div className="flex items-baseline justify-between gap-6 py-4">
+                  <div>
+                    <p className="text-base text-ink">{d.name}</p>
+                    <p className="text-sm text-stone">{d.type}</p>
+                  </div>
+                  <p className="whitespace-nowrap font-serif text-xl text-terracotta">
+                    {d.distance}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+
+        <Reveal index={2}>
+          <div className="relative aspect-square overflow-hidden rounded-ui border border-ink/10 shadow-sm lg:aspect-[4/5]">
+            <iframe
+              title={`Carte de localisation de la ${villaData.name} à ${villaData.city}`}
+              src={embedSrc}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-full w-full grayscale-[0.2]"
+            />
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
