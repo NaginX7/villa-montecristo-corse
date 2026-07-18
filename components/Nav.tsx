@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useBooking } from './BookingContext';
 import { villaData } from '@/lib/content';
@@ -8,6 +9,7 @@ const LINKS = [
   { label: 'La Villa', href: '#about' },
   { label: 'Équipements', href: '#amenities' },
   { label: 'Galerie', href: '#gallery' },
+  { label: 'Hôtes', href: '#hosts' },
   { label: 'Avis', href: '#reviews' },
   { label: 'Localisation', href: '#location' },
 ];
@@ -35,10 +37,20 @@ export function Nav() {
       <nav className="mx-auto flex h-16 max-w-container items-center justify-between px-5 sm:h-[72px] sm:px-8">
         <a
           href="#top"
-          className="font-serif text-2xl tracking-tight text-ink"
+          className="flex items-center gap-3"
           aria-label={`${villaData.name}, retour en haut`}
         >
-          Villa <span className="text-terracotta">{villaData.shortName}</span>
+          <Image
+            src={villaData.images.logo.src}
+            alt={villaData.images.logo.alt}
+            width={44}
+            height={44}
+            priority
+            className="h-9 w-9 object-contain sm:h-11 sm:w-11"
+          />
+          <span className="font-serif text-xl leading-none tracking-tight text-ink sm:text-2xl">
+            Villa <span className="text-terracotta">{villaData.shortName}</span>
+          </span>
         </a>
 
         <ul className="hidden items-center gap-8 lg:flex">

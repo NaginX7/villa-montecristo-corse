@@ -38,6 +38,13 @@ export type VillaImage = {
   alt: string;
 };
 
+export type Host = {
+  name: string;
+  role: string;
+  image: VillaImage;
+  text: string;
+};
+
 export const villaData = {
   name: 'Villa Monte-Cristo',
   shortName: 'Monte-Cristo',
@@ -135,6 +142,27 @@ export const villaData = {
     },
   ] satisfies Amenity[],
 
+  hosts: [
+    {
+      name: 'Christophe & Cindy',
+      role: 'Vos hôtes',
+      image: {
+        src: '/images/hotes-christophe-cindy.jpg',
+        alt: 'Christophe et Cindy, propriétaires de la Villa Monte-Cristo en Corse',
+      },
+      text: 'Propriétaires de la villa, ils la louent en direct et répondent personnellement à chaque demande. Quatre années d’accueil, 31 séjours notés 4,81 sur 5 et un taux de réponse de 100 %, généralement en quelques heures.',
+    },
+    {
+      name: 'Laurence',
+      role: 'Conciergerie & accueil sur place',
+      image: {
+        src: '/images/conciergerie-laurence.jpg',
+        alt: 'Laurence, conciergerie et accueil des voyageurs à la Villa Monte-Cristo',
+      },
+      text: 'Elle vous accueille sur place, vous remet les clés et reste joignable pendant tout le séjour. Les voyageurs saluent régulièrement sa réactivité, sa souplesse et ses conseils sur la région.',
+    },
+  ] satisfies Host[],
+
   // Avis 5★ authentiques issus de l'annonce (extraits).
   reviews: [
     {
@@ -158,6 +186,12 @@ export const villaData = {
   ] satisfies Review[],
 
   images: {
+    // Monogramme MC. Le relief corse qui traverse les lettres est une découpe
+    // transparente : le logo fonctionne donc sur fond clair comme sur fond sombre.
+    logo: {
+      src: '/images/logo-monte-cristo.png',
+      alt: 'Logo Villa Monte-Cristo',
+    },
     // Hero : [photo principale, photo haut, photo bas (aussi utilisée en overlay)]
     hero: [
       {

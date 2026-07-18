@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { villaData } from '@/lib/content';
 import { useBooking } from './BookingContext';
 
@@ -7,6 +8,7 @@ const navLinks = [
   { label: 'La Villa', href: '#about' },
   { label: 'Équipements', href: '#amenities' },
   { label: 'Galerie', href: '#gallery' },
+  { label: 'Hôtes', href: '#hosts' },
   { label: 'Avis', href: '#reviews' },
   { label: 'Localisation', href: '#location' },
 ];
@@ -20,9 +22,18 @@ export function Footer() {
       <div className="mx-auto max-w-container px-5 py-20 sm:px-8">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
-            <p className="font-serif text-3xl">
-              Villa <span className="text-terracotta">{villaData.shortName}</span>
-            </p>
+            <div className="flex items-center gap-4">
+              <Image
+                src={villaData.images.logo.src}
+                alt={villaData.images.logo.alt}
+                width={56}
+                height={56}
+                className="h-14 w-14 object-contain"
+              />
+              <p className="font-serif text-3xl">
+                Villa <span className="text-terracotta">{villaData.shortName}</span>
+              </p>
+            </div>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/60">
               Location directe d’une villa d’exception à {villaData.location}. Meilleur
               prix garanti, sans commission ni frais de service.

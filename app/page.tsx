@@ -3,6 +3,7 @@ import { About } from '@/components/About';
 import { Amenities } from '@/components/Amenities';
 import { Gallery } from '@/components/Gallery';
 import { DirectAdvantage } from '@/components/DirectAdvantage';
+import { Host } from '@/components/Host';
 import { Reviews } from '@/components/Reviews';
 import { LocationMap } from '@/components/LocationMap';
 import { Footer } from '@/components/Footer';
@@ -16,6 +17,7 @@ export default function HomePage() {
       <Amenities />
       <Gallery />
       <DirectAdvantage />
+      <Host />
       <Reviews />
       <LocationMap />
       <Footer />
