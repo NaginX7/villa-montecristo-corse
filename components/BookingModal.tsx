@@ -186,7 +186,6 @@ export function BookingModal() {
                 selected={range}
                 onSelect={handleRange}
                 disabled={disabledDays}
-                excludeDisabled
                 numberOfMonths={1}
                 weekStartsOn={1}
               />
@@ -287,9 +286,11 @@ export function BookingModal() {
               </p>
             )}
 
+            {/* react-day-picker v8 laisse sélectionner une plage qui enjambe des
+                jours désactivés : on bloque donc l'envoi ici, et l'API revalide. */}
             <button
               type="submit"
-              disabled={status === 'loading'}
+              disabled={status === 'loading' || price.closedNights > 0}
               className="btn-primary mt-6 w-full disabled:cursor-not-allowed disabled:opacity-70"
             >
               {status === 'loading' ? (
