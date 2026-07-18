@@ -58,9 +58,8 @@ export const villaData = {
   priceFrom: 190, // € / nuit (basse saison) — PLACEHOLDER
   rating: 4.81,
   reviewCount: 31,
-  // TODO: renseigner les vraies coordonnées de réservation
-  phone: '+33 6 12 34 56 78', // PLACEHOLDER
-  phoneHref: '+33612345678', // PLACEHOLDER
+  phone: '+33 6 37 11 05 90',
+  phoneHref: '+33637110590',
   email: 'resa@villa-montecristo-corse.fr',
   hostName: 'Christophe',
   coHostName: 'Laurence',
