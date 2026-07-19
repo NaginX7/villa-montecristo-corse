@@ -3,6 +3,7 @@ import { Resend } from 'resend';
 import { reservationSchema } from '@/lib/reservation-schema';
 import { calcPrice, formatEuro, OPEN_SEASON_LABEL } from '@/lib/pricing';
 import { isRangeAvailable } from '@/lib/availability';
+import { getPlatformAvailability, overlapsRanges } from '@/lib/ical';
 import { villaData } from '@/lib/content';
 
 export const runtime = 'nodejs';
@@ -56,6 +57,20 @@ export async function POST(request: Request) {
       },
       { status: 422 }
     );
+  }
+
+  // Puis contre les calendriers des plateformes. Si la synchronisation est
+  // indisponible, on laisse passer : les propriétaires valident chaque demande.
+  try {
+    const { ranges } = await getPlatformAvailability();
+    if (overlapsRanges(new Date(data.checkIn), new Date(data.checkOut), ranges)) {
+      return NextResponse.json(
+        { error: 'Ces dates viennent d’être réservées. Merci d’en choisir d’autres.' },
+        { status: 409 }
+      );
+    }
+  } catch (err) {
+    console.error('[reservation] verification calendrier indisponible', err);
   }
 
   const fullName = `${data.firstName} ${data.lastName}`;

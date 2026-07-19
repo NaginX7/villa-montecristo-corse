@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -41,6 +41,8 @@ export function BookingModal() {
   const [range, setRange] = useState<DateRange | undefined>();
   const [status, setStatus] = useState<Status>('idle');
   const [serverError, setServerError] = useState<string | null>(null);
+  // Dates déjà réservées sur Airbnb / Abritel / Booking, récupérées à l'ouverture.
+  const [platformBlocked, setPlatformBlocked] = useState<{ from: Date; to: Date }[]>([]);
 
   const {
     register,
@@ -76,6 +78,31 @@ export function BookingModal() {
     setServerError(null);
   }, [isOpen, prefill, setValue]);
 
+  // Récupère les dates déjà réservées sur les plateformes. Un échec n'est pas
+  // bloquant : le calendrier reste utilisable, la demande sera validée à la main.
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+
+    fetch('/api/availability')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('indisponible'))))
+      .then((data: { blocked?: { from: string; to: string }[] }) => {
+        if (cancelled || !data.blocked) return;
+        setPlatformBlocked(
+          data.blocked
+            .map((b) => ({ from: parseISO(b.from), to: parseISO(b.to) }))
+            .filter((b): b is { from: Date; to: Date } => Boolean(b.from && b.to))
+        );
+      })
+      .catch(() => {
+        /* silencieux : ne jamais empêcher une demande de réservation */
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
   // Verrouille le scroll du body + fermeture à la touche Échap.
   useEffect(() => {
     if (!isOpen) return;
@@ -99,6 +126,12 @@ export function BookingModal() {
       shouldValidate: true,
     });
   };
+
+  // Fermeture saisonnière + passé + réservations issues des plateformes.
+  const allDisabled = useMemo(
+    () => [...disabledDays, ...platformBlocked],
+    [platformBlocked]
+  );
 
   const price = calcPrice(range?.from ?? null, range?.to ?? null);
 
@@ -185,7 +218,7 @@ export function BookingModal() {
                 locale={fr}
                 selected={range}
                 onSelect={handleRange}
-                disabled={disabledDays}
+                disabled={allDisabled}
                 numberOfMonths={1}
                 weekStartsOn={1}
               />
