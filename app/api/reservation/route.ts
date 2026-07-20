@@ -4,6 +4,8 @@ import { reservationSchema } from '@/lib/reservation-schema';
 import { calcPrice, formatEuro, OPEN_SEASON_LABEL } from '@/lib/pricing';
 import { isRangeAvailable } from '@/lib/availability';
 import { getPlatformAvailability, overlapsRanges } from '@/lib/ical';
+import { isDatabaseConfigured } from '@/lib/db';
+import { createBooking, hasConflict } from '@/lib/db/bookings';
 import { villaData } from '@/lib/content';
 
 export const runtime = 'nodejs';
@@ -73,12 +75,56 @@ export async function POST(request: Request) {
     console.error('[reservation] verification calendrier indisponible', err);
   }
 
+  // Enfin contre les réservations déjà enregistrées en base.
+  if (isDatabaseConfigured()) {
+    try {
+      if (await hasConflict(data.checkIn, data.checkOut)) {
+        return NextResponse.json(
+          { error: 'Ces dates viennent d’être réservées. Merci d’en choisir d’autres.' },
+          { status: 409 }
+        );
+      }
+    } catch (err) {
+      console.error('[reservation] verification base indisponible', err);
+    }
+  }
+
   const fullName = `${data.firstName} ${data.lastName}`;
   const price = calcPrice(new Date(data.checkIn), new Date(data.checkOut));
+
+  // Enregistrement AVANT l'envoi des emails : si Resend tombe, la demande est
+  // malgré tout conservée et visible dans le backoffice. C'est le point qui
+  // évite de perdre une réservation.
+  let savedId: number | null = null;
+  if (isDatabaseConfigured()) {
+    try {
+      const saved = await createBooking({
+        source: 'direct',
+        status: 'pending',
+        checkIn: data.checkIn,
+        checkOut: data.checkOut,
+        guests: data.guests,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        phone: data.phone,
+        message: data.message,
+        totalPrice: price.total,
+        nights: price.nights,
+      });
+      savedId = saved.id;
+    } catch (err) {
+      // Ne jamais bloquer le voyageur pour un souci de base de données.
+      console.error('[reservation] enregistrement impossible', err);
+    }
+  }
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error('[reservation] RESEND_API_KEY manquante — email non envoyé.');
+    // La demande est enregistrée : inutile d'inquiéter le voyageur, elle sera
+    // traitée depuis le backoffice.
+    if (savedId !== null) return NextResponse.json({ ok: true });
     return NextResponse.json(
       {
         error:
@@ -179,6 +225,7 @@ export async function POST(request: Request) {
 
     if (ownerRes.error || guestRes.error) {
       console.error('[reservation] Resend error', ownerRes.error, guestRes.error);
+      if (savedId !== null) return NextResponse.json({ ok: true });
       return NextResponse.json(
         { error: 'L’envoi de l’email a échoué. Merci de réessayer.' },
         { status: 500 }
@@ -188,6 +235,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[reservation] Exception', err);
+    if (savedId !== null) return NextResponse.json({ ok: true });
     return NextResponse.json(
       { error: 'Une erreur est survenue. Merci de réessayer ou de nous appeler.' },
       { status: 500 }

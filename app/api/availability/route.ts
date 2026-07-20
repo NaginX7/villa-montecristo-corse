@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getPlatformAvailability } from '@/lib/ical';
+import { isDatabaseConfigured } from '@/lib/db';
+import { getOccupiedRanges } from '@/lib/db/bookings';
 
 export const runtime = 'nodejs';
-// Évaluée à chaque requête : sinon la réponse serait figée au moment du build,
-// avant même que les URL de flux ne soient configurées. La mise en cache est
-// assurée en amont, sur la récupération des .ics (30 min, voir lib/ical.ts).
+// Évaluée à chaque requête : les réservations directes doivent apparaître
+// immédiatement. La mise en cache ne concerne que les flux iCal des plateformes.
 export const dynamic = 'force-dynamic';
 
 function toISODate(d: Date): string {
@@ -13,14 +14,28 @@ function toISODate(d: Date): string {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
-// Renvoie uniquement les plages de nuits indisponibles.
-// Aucune information sur les voyageurs, aucune URL de flux : ces données
-// restent strictement côté serveur.
+// Renvoie uniquement les plages de nuits indisponibles, toutes origines
+// confondues : réservations directes, blocages manuels et plateformes.
+// Aucune information sur les voyageurs, aucune URL de flux.
 export async function GET() {
-  const { ranges } = await getPlatformAvailability();
+  const blocked: { from: string; to: string }[] = [];
 
-  return NextResponse.json({
-    blocked: ranges.map((r) => ({ from: toISODate(r.from), to: toISODate(r.to) })),
-    updatedAt: new Date().toISOString(),
-  });
+  // Plateformes (iCal). Un échec ne doit jamais empêcher la réservation.
+  try {
+    const { ranges } = await getPlatformAvailability();
+    for (const r of ranges) blocked.push({ from: toISODate(r.from), to: toISODate(r.to) });
+  } catch (err) {
+    console.error('[availability] flux plateformes indisponibles', err);
+  }
+
+  // Réservations directes et blocages manuels.
+  if (isDatabaseConfigured()) {
+    try {
+      blocked.push(...(await getOccupiedRanges()));
+    } catch (err) {
+      console.error('[availability] base indisponible', err);
+    }
+  }
+
+  return NextResponse.json({ blocked, updatedAt: new Date().toISOString() });
 }

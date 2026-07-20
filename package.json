@@ -9,12 +9,16 @@
     "start": "next start",
     "lint": "next lint",
     "deploy": "vercel --prod",
-    "preview": "next build && next start"
+    "preview": "next build && next start",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
+    "@neondatabase/serverless": "^1.1.0",
     "@vercel/analytics": "^1.4.1",
     "date-fns": "^3.6.0",
+    "drizzle-orm": "^0.45.2",
     "framer-motion": "^11.11.17",
     "jose": "^6.2.3",
     "next": "^14.2.35",
@@ -31,6 +35,8 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "autoprefixer": "^10.4.20",
+    "dotenv": "^17.4.2",
+    "drizzle-kit": "^0.31.10",
     "eslint": "^8.57.1",
     "eslint-config-next": "^14.2.35",
     "postcss": "^8.4.49",
