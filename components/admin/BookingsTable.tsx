@@ -8,7 +8,7 @@ import { formatEuro } from '@/lib/pricing';
 const STATUS_LABELS: Record<BookingStatus, { text: string; className: string }> = {
   pending: { text: 'En attente', className: 'bg-terracotta/15 text-terracotta-dark' },
   confirmed: { text: 'Confirmée', className: 'bg-maquis/15 text-maquis' },
-  cancelled: { text: 'Annulée', className: 'bg-ink/10 text-stone' },
+  cancelled: { text: 'Refusée', className: 'bg-ink/10 text-stone' },
 };
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -32,8 +32,32 @@ export function BookingsTable({ bookings }: { bookings: Booking[] }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Suppression irréversible : on exige un second clic pour confirmer.
+  const [confirmingDelete, setConfirmingDelete] = useState<number | null>(null);
 
   if (bookings.length === 0) return null;
+
+  const remove = async (id: number) => {
+    setBusyId(id);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/bookings', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error ?? 'Suppression impossible.');
+      }
+      setConfirmingDelete(null);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Suppression impossible.');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const setStatus = async (id: number, status: BookingStatus) => {
     setBusyId(id);
@@ -165,7 +189,7 @@ export function BookingsTable({ bookings }: { bookings: Booking[] }) {
                     onClick={() => setStatus(b.id, 'cancelled')}
                     className="rounded-ui border border-ink/15 px-4 py-2 text-xs uppercase tracking-[0.1em] text-ink-mid transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
                   >
-                    Annuler
+                    {b.status === 'confirmed' ? 'Annuler' : 'Refuser'}
                   </button>
                 )}
                 {b.status !== 'pending' && (
@@ -178,6 +202,41 @@ export function BookingsTable({ bookings }: { bookings: Booking[] }) {
                     Remettre en attente
                   </button>
                 )}
+
+                {/* La suppression n'apparaît qu'une fois la demande refusée. */}
+                {b.status === 'cancelled' &&
+                  (confirmingDelete === b.id ? (
+                    <span className="ml-auto flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-terracotta-dark">
+                        Supprimer définitivement ?
+                      </span>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => remove(b.id)}
+                        className="rounded-ui bg-terracotta-dark px-4 py-2 text-xs uppercase tracking-[0.1em] text-cream transition-opacity hover:opacity-90 disabled:opacity-50"
+                      >
+                        {busy ? 'Suppression…' : 'Oui, supprimer'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setConfirmingDelete(null)}
+                        className="rounded-ui border border-ink/15 px-4 py-2 text-xs uppercase tracking-[0.1em] text-ink-mid transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
+                      >
+                        Non
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setConfirmingDelete(b.id)}
+                      className="ml-auto rounded-ui border border-terracotta/40 px-4 py-2 text-xs uppercase tracking-[0.1em] text-terracotta-dark transition-colors hover:bg-terracotta/10 disabled:opacity-50"
+                    >
+                      Supprimer
+                    </button>
+                  ))}
               </div>
             </article>
           );

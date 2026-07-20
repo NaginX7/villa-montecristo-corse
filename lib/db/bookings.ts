@@ -93,6 +93,22 @@ export async function updateBookingStatus(
     .where(eq(bookings.id, id));
 }
 
+export async function getBookingStatus(id: number): Promise<BookingStatus | null> {
+  const db = getDb();
+  const [row] = await db
+    .select({ status: bookings.status })
+    .from(bookings)
+    .where(eq(bookings.id, id));
+  return (row?.status as BookingStatus) ?? null;
+}
+
+/** Suppression définitive. Volontairement sans filet applicatif ici : c'est
+ *  l'API qui vérifie que la demande a bien été refusée au préalable. */
+export async function deleteBooking(id: number): Promise<void> {
+  const db = getDb();
+  await db.delete(bookings).where(eq(bookings.id, id));
+}
+
 /** Nuits occupées, bornes incluses, à partir d'aujourd'hui.
  *  `checkOut` est un jour de départ : la dernière nuit occupée est la veille. */
 export async function getOccupiedRanges(): Promise<BookingRange[]> {
