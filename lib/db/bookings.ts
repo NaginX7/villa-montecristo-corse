@@ -153,6 +153,134 @@ export async function getOccupiedRanges(): Promise<BookingRange[]> {
   return ranges;
 }
 
+/** Plages occupées avec leur origine, pour colorer le calendrier du backoffice. */
+export type SourcedRange = BookingRange & {
+  origin: 'direct' | 'manual';
+  label: string;
+  bookingId?: number;
+};
+
+export async function getCalendarRanges(): Promise<SourcedRange[]> {
+  if (!isDatabaseConfigured()) return [];
+  const db = getDb();
+
+  const reserved = await db
+    .select({
+      id: bookings.id,
+      status: bookings.status,
+      source: bookings.source,
+      checkIn: bookings.checkIn,
+      checkOut: bookings.checkOut,
+      firstName: bookings.firstName,
+      lastName: bookings.lastName,
+    })
+    .from(bookings);
+
+  const blocks = await db.select().from(blockedPeriods);
+
+  const ranges: SourcedRange[] = [];
+
+  for (const r of reserved) {
+    if (!OCCUPYING_STATUSES.includes(r.status as BookingStatus)) continue;
+    const checkIn = String(r.checkIn);
+    const lastNight = shiftISO(String(r.checkOut), -1);
+    if (lastNight < checkIn) continue;
+    const name = [r.firstName, r.lastName].filter(Boolean).join(' ') || 'Sans nom';
+    ranges.push({
+      from: checkIn,
+      to: lastNight,
+      origin: 'direct',
+      label: `${name}${r.status === 'pending' ? ' (en attente)' : ''}`,
+      bookingId: r.id,
+    });
+  }
+
+  for (const b of blocks) {
+    ranges.push({
+      from: String(b.startDate),
+      to: String(b.endDate),
+      origin: 'manual',
+      label: b.reason || 'Indisponible',
+      bookingId: b.id,
+    });
+  }
+
+  return ranges;
+}
+
+/** Séjours à publier dans le calendrier .ics destiné aux plateformes.
+ *  Volontairement limité aux réservations CONFIRMÉES et aux blocages manuels :
+ *  une simple demande en attente, qui peut être refusée, ne doit pas fermer
+ *  les dates sur Airbnb ou Booking. */
+export async function getExportableRanges(): Promise<
+  { from: string; to: string; summary: string; uid: string }[]
+> {
+  if (!isDatabaseConfigured()) return [];
+  const db = getDb();
+
+  const reserved = await db
+    .select({
+      id: bookings.id,
+      status: bookings.status,
+      checkIn: bookings.checkIn,
+      checkOut: bookings.checkOut,
+    })
+    .from(bookings);
+
+  const blocks = await db.select().from(blockedPeriods);
+
+  const out: { from: string; to: string; summary: string; uid: string }[] = [];
+
+  for (const r of reserved) {
+    if (r.status !== 'confirmed') continue;
+    // DTEND est exclusif dans un .ics : la date de départ convient telle quelle.
+    out.push({
+      from: String(r.checkIn),
+      to: String(r.checkOut),
+      summary: 'Réservé (site officiel)',
+      uid: `booking-${r.id}@villa-montecristo-corse.fr`,
+    });
+  }
+
+  for (const b of blocks) {
+    out.push({
+      from: String(b.startDate),
+      to: shiftISO(String(b.endDate), 1), // borne incluse -> exclusive
+      summary: b.reason || 'Indisponible',
+      uid: `block-${b.id}@villa-montecristo-corse.fr`,
+    });
+  }
+
+  return out;
+}
+
+export async function listBlockedPeriods() {
+  const db = getDb();
+  return db.select().from(blockedPeriods).orderBy(blockedPeriods.startDate);
+}
+
+export async function createBlockedPeriod(input: {
+  startDate: string;
+  endDate: string;
+  reason?: string;
+}) {
+  const db = getDb();
+  const [row] = await db
+    .insert(blockedPeriods)
+    .values({
+      startDate: input.startDate,
+      endDate: input.endDate,
+      reason: input.reason?.slice(0, 200) || null,
+    })
+    .returning();
+  return row;
+}
+
+export async function deleteBlockedPeriod(id: number): Promise<void> {
+  const db = getDb();
+  await db.delete(blockedPeriods).where(eq(blockedPeriods.id, id));
+}
+
 /** Vrai si un séjour [checkIn, checkOut) chevauche une réservation existante. */
 export async function hasConflict(
   checkIn: string,
