@@ -20,22 +20,35 @@ function toISODate(d: Date): string {
 export async function GET() {
   const blocked: { from: string; to: string }[] = [];
 
-  // Plateformes (iCal). Un échec ne doit jamais empêcher la réservation.
+  // État de chaque source. Sans cela, une panne silencieuse (base injoignable,
+  // flux en erreur) se traduirait par un calendrier vide sans le moindre signal.
+  const sources: Record<string, string> = {};
+
   try {
     const { ranges } = await getPlatformAvailability();
     for (const r of ranges) blocked.push({ from: toISODate(r.from), to: toISODate(r.to) });
+    sources.platforms = 'ok';
   } catch (err) {
     console.error('[availability] flux plateformes indisponibles', err);
+    sources.platforms = 'error';
   }
 
-  // Réservations directes et blocages manuels.
-  if (isDatabaseConfigured()) {
+  if (!isDatabaseConfigured()) {
+    sources.database = 'absent';
+  } else {
     try {
-      blocked.push(...(await getOccupiedRanges()));
+      const ranges = await getOccupiedRanges();
+      blocked.push(...ranges);
+      sources.database = `ok:${ranges.length}`;
     } catch (err) {
+      // Message court et non sensible : il transite vers le navigateur.
       console.error('[availability] base indisponible', err);
+      sources.database = `error:${err instanceof Error ? err.name : 'unknown'}`;
     }
   }
 
-  return NextResponse.json({ blocked, updatedAt: new Date().toISOString() });
+  return NextResponse.json(
+    { blocked, sources, updatedAt: new Date().toISOString() },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
 }
