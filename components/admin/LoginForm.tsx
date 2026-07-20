@@ -1,13 +1,12 @@
 'use client';
 
 import Image from 'next/image';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { villaData } from '@/lib/content';
 
 export function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -26,7 +25,10 @@ export function LoginForm() {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error ?? 'Connexion impossible.');
       }
-      const next = searchParams.get('next');
+      // Lu à la soumission plutôt qu'avec useSearchParams : ce hook forcerait un
+      // rendu uniquement côté client, et le formulaire n'apparaîtrait qu'après
+      // le chargement du JavaScript.
+      const next = new URLSearchParams(window.location.search).get('next');
       router.replace(next && next.startsWith('/admin') ? next : '/admin');
       router.refresh();
     } catch (err) {

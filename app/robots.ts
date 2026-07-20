@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
   // l'URL malgré tout, sans description. Crawl autorisé + noindex = exclusion fiable.
   if (!allowIndexing) {
     return {
-      rules: { userAgent: '*', allow: '/' },
+      rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/api'] },
     };
   }
 
