@@ -137,22 +137,6 @@ export async function getOccupiedRanges(): Promise<BookingRange[]> {
   return ranges;
 }
 
-/** Diagnostic temporaire, activé par DEBUG_AVAILABILITY=1.
- *  Ne renvoie aucune donnée personnelle : uniquement des compteurs et la date
- *  de référence utilisée par le filtre. */
-export async function getDebugSnapshot(): Promise<string> {
-  const db = getDb();
-  const all = await db
-    .select({ id: bookings.id, status: bookings.status, checkOut: bookings.checkOut })
-    .from(bookings);
-  const today = new Date();
-  const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  const futures = all.filter((b) => String(b.checkOut) >= todayISO).length;
-  return `total=${all.length} futures=${futures} today=${todayISO} statuts=${all
-    .map((b) => b.status)
-    .join(',')}`;
-}
-
 /** Vrai si un séjour [checkIn, checkOut) chevauche une réservation existante. */
 export async function hasConflict(
   checkIn: string,

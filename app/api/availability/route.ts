@@ -40,10 +40,6 @@ export async function GET() {
       const ranges = await getOccupiedRanges();
       blocked.push(...ranges);
       sources.database = `ok:${ranges.length}`;
-      // Diagnostic temporaire : distingue « base vide vue par la production »
-      // de « filtre trop restrictif ». À retirer une fois le calendrier validé.
-      const { getDebugSnapshot } = await import('@/lib/db/bookings');
-      sources.debug = await getDebugSnapshot();
     } catch (err) {
       // Message court et non sensible : il transite vers le navigateur.
       console.error('[availability] base indisponible', err);
