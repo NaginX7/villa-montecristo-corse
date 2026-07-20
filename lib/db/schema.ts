@@ -56,6 +56,12 @@ export const bookings = pgTable(
     // Notes internes, jamais affichées côté public.
     adminNotes: text('admin_notes'),
 
+    // Suivi de l'envoi des emails. Sans cela, un échec Resend passerait
+    // totalement inaperçu : la demande serait enregistrée, le voyageur verrait
+    // une confirmation, et personne ne serait prévenu.
+    emailStatus: varchar('email_status', { length: 16 }), // sent | failed | skipped
+    emailError: text('email_error'),
+
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

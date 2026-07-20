@@ -63,6 +63,20 @@ export async function createBooking(input: {
   return row;
 }
 
+/** Trace le résultat de l'envoi des emails, pour qu'un échec Resend soit
+ *  visible dans le backoffice au lieu de passer inaperçu. */
+export async function setBookingEmailStatus(
+  id: number,
+  status: 'sent' | 'failed' | 'skipped',
+  error?: string
+): Promise<void> {
+  const db = getDb();
+  await db
+    .update(bookings)
+    .set({ emailStatus: status, emailError: error?.slice(0, 500) ?? null })
+    .where(eq(bookings.id, id));
+}
+
 export async function listBookings(): Promise<Booking[]> {
   const db = getDb();
   return db.select().from(bookings).orderBy(desc(bookings.createdAt));

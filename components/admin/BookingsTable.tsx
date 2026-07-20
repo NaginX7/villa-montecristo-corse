@@ -109,6 +109,21 @@ export function BookingsTable({ bookings }: { bookings: Booking[] }) {
                     )}
                   </p>
 
+                  {b.emailStatus && b.emailStatus !== 'sent' && (
+                    <p className="mt-3 max-w-2xl rounded-ui bg-terracotta/10 px-4 py-3 text-sm text-terracotta-dark">
+                      <strong className="font-medium">
+                        ⚠ Emails non envoyés
+                      </strong>{' '}
+                      — cette demande n’a été signalée ni à vous ni au voyageur.
+                      Contactez-le directement.
+                      {b.emailError && (
+                        <span className="mt-1 block text-xs opacity-80">
+                          Motif : {b.emailError}
+                        </span>
+                      )}
+                    </p>
+                  )}
+
                   {b.message && (
                     <p className="mt-3 max-w-2xl whitespace-pre-wrap rounded-ui bg-sand px-4 py-3 text-sm text-ink-mid">
                       {b.message}

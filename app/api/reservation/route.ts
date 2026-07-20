@@ -5,7 +5,21 @@ import { calcPrice, formatEuro, OPEN_SEASON_LABEL } from '@/lib/pricing';
 import { isRangeAvailable } from '@/lib/availability';
 import { getPlatformAvailability, overlapsRanges } from '@/lib/ical';
 import { isDatabaseConfigured } from '@/lib/db';
-import { createBooking, hasConflict } from '@/lib/db/bookings';
+import { createBooking, hasConflict, setBookingEmailStatus } from '@/lib/db/bookings';
+
+/** Trace le résultat de l'envoi sans jamais faire échouer la requête. */
+async function recordEmailStatus(
+  id: number | null,
+  status: 'sent' | 'failed' | 'skipped',
+  error?: string
+) {
+  if (id === null) return;
+  try {
+    await setBookingEmailStatus(id, status, error);
+  } catch (err) {
+    console.error('[reservation] statut email non enregistre', err);
+  }
+}
 import { villaData } from '@/lib/content';
 
 export const runtime = 'nodejs';
@@ -123,8 +137,11 @@ export async function POST(request: Request) {
   if (!apiKey) {
     console.error('[reservation] RESEND_API_KEY manquante — email non envoyé.');
     // La demande est enregistrée : inutile d'inquiéter le voyageur, elle sera
-    // traitée depuis le backoffice.
-    if (savedId !== null) return NextResponse.json({ ok: true });
+    // traitée depuis le backoffice — qui signalera l'email non parti.
+    if (savedId !== null) {
+      await recordEmailStatus(savedId, 'skipped', 'RESEND_API_KEY absente');
+      return NextResponse.json({ ok: true });
+    }
     return NextResponse.json(
       {
         error:
@@ -224,18 +241,32 @@ export async function POST(request: Request) {
     ]);
 
     if (ownerRes.error || guestRes.error) {
+      const detail = [ownerRes.error?.message, guestRes.error?.message]
+        .filter(Boolean)
+        .join(' | ');
       console.error('[reservation] Resend error', ownerRes.error, guestRes.error);
-      if (savedId !== null) return NextResponse.json({ ok: true });
+      if (savedId !== null) {
+        await recordEmailStatus(savedId, 'failed', detail);
+        return NextResponse.json({ ok: true });
+      }
       return NextResponse.json(
         { error: 'L’envoi de l’email a échoué. Merci de réessayer.' },
         { status: 500 }
       );
     }
 
+    await recordEmailStatus(savedId, 'sent');
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('[reservation] Exception', err);
-    if (savedId !== null) return NextResponse.json({ ok: true });
+    if (savedId !== null) {
+      await recordEmailStatus(
+        savedId,
+        'failed',
+        err instanceof Error ? err.message : 'erreur inconnue'
+      );
+      return NextResponse.json({ ok: true });
+    }
     return NextResponse.json(
       { error: 'Une erreur est survenue. Merci de réessayer ou de nous appeler.' },
       { status: 500 }
