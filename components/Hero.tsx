@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { villaData } from '@/lib/content';
-import { formatEuro, OPEN_SEASON_LABEL, PRICE_FROM } from '@/lib/pricing';
+import { formatEuro } from '@/lib/pricing';
 import { BookingBar } from './BookingBar';
 
 const fade = {
@@ -15,15 +15,21 @@ const fade = {
   }),
 };
 
-const badges = [
-  villaData.location,
-  `${villaData.maxGuests} voyageurs · ${villaData.bedrooms} chambres`,
-  'Plage à 500 m',
-  `★ ${villaData.rating.toFixed(2).replace('.', ',')} (${villaData.reviewCount} avis)`,
-  `Ouvert ${OPEN_SEASON_LABEL}`,
-];
+export function Hero({
+  priceFrom,
+  seasonLabel,
+}: {
+  priceFrom: number;
+  seasonLabel: string;
+}) {
+  const badges = [
+    villaData.location,
+    `${villaData.maxGuests} voyageurs · ${villaData.bedrooms} chambres`,
+    'Plage à 500 m',
+    `★ ${villaData.rating.toFixed(2).replace('.', ',')} (${villaData.reviewCount} avis)`,
+    `Ouvert ${seasonLabel}`,
+  ];
 
-export function Hero() {
   const [photoMain, photoTop, photoBottom] = villaData.images.hero;
 
   return (
@@ -89,7 +95,7 @@ export function Hero() {
           >
             <p className="text-cream/70">À partir de</p>
             <p className="font-serif text-5xl text-cream">
-              {formatEuro(PRICE_FROM)}
+              {formatEuro(priceFrom)}
               <span className="ml-2 text-xl text-cream/70">/ nuit</span>
             </p>
             <p className="mt-3 text-sm font-medium tracking-wide text-maquis-light">

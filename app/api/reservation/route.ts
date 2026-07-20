@@ -6,6 +6,7 @@ import { isRangeAvailable } from '@/lib/availability';
 import { getPlatformAvailability, overlapsRanges } from '@/lib/ical';
 import { isDatabaseConfigured } from '@/lib/db';
 import { createBooking, hasConflict, setBookingEmailStatus } from '@/lib/db/bookings';
+import { getPricingConfig } from '@/lib/db/settings';
 
 /** Trace le résultat de l'envoi sans jamais faire échouer la requête. */
 async function recordEmailStatus(
@@ -103,8 +104,24 @@ export async function POST(request: Request) {
     }
   }
 
+  // Tarifs et séjour minimum en vigueur (modifiables depuis le backoffice).
+  const pricing = await getPricingConfig();
+  const price = calcPrice(new Date(data.checkIn), new Date(data.checkOut), pricing);
+
+  if (price.nights < pricing.minNights) {
+    return NextResponse.json(
+      { error: `Le séjour minimum est de ${pricing.minNights} nuits.` },
+      { status: 422 }
+    );
+  }
+  if (price.closedNights > 0) {
+    return NextResponse.json(
+      { error: `La villa est fermée sur une partie de ces dates.` },
+      { status: 422 }
+    );
+  }
+
   const fullName = `${data.firstName} ${data.lastName}`;
-  const price = calcPrice(new Date(data.checkIn), new Date(data.checkOut));
 
   // Enregistrement AVANT l'envoi des emails : si Resend tombe, la demande est
   // malgré tout conservée et visible dans le backoffice. C'est le point qui

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MIN_NIGHTS, nightsBetween } from './pricing';
+import { nightsBetween } from './pricing';
 
 // Schéma partagé entre le formulaire (react-hook-form) et l'API route.
 // Les dates sont transportées en chaînes ISO (AAAA-MM-JJ).
@@ -35,15 +35,12 @@ export const reservationSchema = z
     }
   )
   .refine(
-    (data) => {
-      const inDate = new Date(data.checkIn);
-      const outDate = new Date(data.checkOut);
-      return nightsBetween(inDate, outDate) >= MIN_NIGHTS;
-    },
-    {
-      message: `Séjour minimum de ${MIN_NIGHTS} nuits.`,
-      path: ['checkOut'],
-    }
+    (data) => nightsBetween(new Date(data.checkIn), new Date(data.checkOut)) >= 1,
+    { message: 'Le séjour doit durer au moins une nuit.', path: ['checkOut'] }
   );
+
+// Le séjour minimum est un réglage modifiable depuis le backoffice : il est
+// donc vérifié séparément, avec la configuration en vigueur, plutôt que figé
+// dans ce schéma au moment de la compilation.
 
 export type ReservationInput = z.infer<typeof reservationSchema>;

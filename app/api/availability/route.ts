@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getPlatformAvailability } from '@/lib/ical';
 import { isDatabaseConfigured } from '@/lib/db';
 import { getOccupiedRanges } from '@/lib/db/bookings';
+import { getPricingConfig } from '@/lib/db/settings';
 
 export const runtime = 'nodejs';
 // Évaluée à chaque requête : les réservations directes doivent apparaître
@@ -47,8 +48,13 @@ export async function GET() {
     }
   }
 
+  // Les tarifs accompagnent les disponibilités : la modale de réservation
+  // calcule le prix côté navigateur et doit utiliser les valeurs à jour, pas
+  // celles figées au moment de la compilation.
+  const pricing = await getPricingConfig();
+
   return NextResponse.json(
-    { blocked, sources, updatedAt: new Date().toISOString() },
+    { blocked, sources, pricing, updatedAt: new Date().toISOString() },
     { headers: { 'Cache-Control': 'no-store' } }
   );
 }

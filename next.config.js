@@ -18,15 +18,33 @@ const nextConfig = {
     ],
   },
   async headers() {
-    if (allowIndexing) return [];
-    // En-tête envoyé sur TOUTES les réponses (pages, images, PDF...) :
-    // c'est le filet de sécurité le plus fiable contre l'indexation.
-    return [
-      {
+    const rules = [];
+
+    if (!allowIndexing) {
+      // En-tête envoyé sur TOUTES les réponses (pages, images, PDF...) :
+      // c'est le filet de sécurité le plus fiable contre l'indexation.
+      rules.push({
         source: '/:path*',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
-      },
-    ];
+      });
+    }
+
+    // La page d'accueil lit les tarifs en base : elle est donc rendue à la
+    // demande. On la fait mettre en cache par le CDN pour éviter une requête
+    // base à chaque visiteur, tout en gardant un prix à jour en moins d'une
+    // minute. `stale-while-revalidate` sert la version en cache pendant la
+    // régénération : aucun visiteur n'attend.
+    rules.push({
+      source: '/',
+      headers: [
+        {
+          key: 'Cache-Control',
+          value: 'public, s-maxage=60, stale-while-revalidate=300',
+        },
+      ],
+    });
+
+    return rules;
   },
 };
 

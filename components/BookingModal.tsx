@@ -10,8 +10,15 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useBooking } from './BookingContext';
 import { villaData } from '@/lib/content';
-import { calcPrice, formatEuro, MIN_NIGHTS, OPEN_SEASON_LABEL } from '@/lib/pricing';
-import { disabledDays } from '@/lib/availability';
+import {
+  calcPrice,
+  formatEuro,
+  isDateOpen,
+  openSeasonLabel,
+  DEFAULT_PRICING,
+  type PricingConfig,
+} from '@/lib/pricing';
+import { blockedRanges } from '@/lib/availability';
 import {
   reservationSchema,
   type ReservationInput,
@@ -43,6 +50,9 @@ export function BookingModal() {
   const [serverError, setServerError] = useState<string | null>(null);
   // Dates déjà réservées sur Airbnb / Abritel / Booking, récupérées à l'ouverture.
   const [platformBlocked, setPlatformBlocked] = useState<{ from: Date; to: Date }[]>([]);
+  // Tarifs à jour, servis par l'API. Tant qu'ils n'ont pas été reçus, on
+  // s'appuie sur les valeurs par défaut pour ne jamais afficher un prix vide.
+  const [pricing, setPricing] = useState<PricingConfig>(DEFAULT_PRICING);
 
   const {
     register,
@@ -86,14 +96,22 @@ export function BookingModal() {
 
     fetch('/api/availability')
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('indisponible'))))
-      .then((data: { blocked?: { from: string; to: string }[] }) => {
-        if (cancelled || !data.blocked) return;
-        setPlatformBlocked(
-          data.blocked
-            .map((b) => ({ from: parseISO(b.from), to: parseISO(b.to) }))
-            .filter((b): b is { from: Date; to: Date } => Boolean(b.from && b.to))
-        );
-      })
+      .then(
+        (data: {
+          blocked?: { from: string; to: string }[];
+          pricing?: PricingConfig;
+        }) => {
+          if (cancelled) return;
+          if (data.blocked) {
+            setPlatformBlocked(
+              data.blocked
+                .map((b) => ({ from: parseISO(b.from), to: parseISO(b.to) }))
+                .filter((b): b is { from: Date; to: Date } => Boolean(b.from && b.to))
+            );
+          }
+          if (data.pricing?.nightlyRates) setPricing(data.pricing);
+        }
+      )
       .catch(() => {
         /* silencieux : ne jamais empêcher une demande de réservation */
       });
@@ -127,13 +145,20 @@ export function BookingModal() {
     });
   };
 
-  // Fermeture saisonnière + passé + réservations issues des plateformes.
+  // Fermeture saisonnière (selon les tarifs à jour) + passé + plateformes.
   const allDisabled = useMemo(
-    () => [...disabledDays, ...platformBlocked],
-    [platformBlocked]
+    () => [
+      { before: new Date(new Date().setHours(0, 0, 0, 0)) },
+      (date: Date) => !isDateOpen(date, pricing),
+      ...blockedRanges,
+      ...platformBlocked,
+    ],
+    [platformBlocked, pricing]
   );
 
-  const price = calcPrice(range?.from ?? null, range?.to ?? null);
+  const seasonLabel = openSeasonLabel(pricing);
+  const price = calcPrice(range?.from ?? null, range?.to ?? null, pricing);
+  const tooShort = price.nights > 0 && price.nights < pricing.minNights;
 
   const onSubmit = async (data: ReservationInput) => {
     setStatus('loading');
@@ -209,7 +234,7 @@ export function BookingModal() {
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
               <p className="field-label mb-0">Vos dates de séjour</p>
               <p className="text-xs text-stone">
-                Ouvert {OPEN_SEASON_LABEL} · {MIN_NIGHTS} nuits minimum
+                Ouvert {seasonLabel} · {pricing.minNights} nuits minimum
               </p>
             </div>
             <div className="flex justify-center rounded-ui border border-ink/10 bg-white/60 py-2">
@@ -231,10 +256,15 @@ export function BookingModal() {
 
             {/* Résumé / prix */}
             <div className="mt-5 rounded-ui bg-sand p-5">
-              {price.closedNights > 0 ? (
+              {tooShort ? (
+                <p className="text-sm text-terracotta-dark">
+                  Séjour trop court : {pricing.minNights} nuits minimum (
+                  {price.nights} sélectionnée{price.nights > 1 ? 's' : ''}).
+                </p>
+              ) : price.closedNights > 0 ? (
                 <p className="text-sm text-terracotta-dark">
                   La villa est fermée sur une partie de ces dates. Elle se loue{' '}
-                  {OPEN_SEASON_LABEL}.
+                  {seasonLabel}.
                 </p>
               ) : price.nights > 0 ? (
                 <>
@@ -259,7 +289,7 @@ export function BookingModal() {
                 </>
               ) : (
                 <p className="text-sm text-stone">
-                  Sélectionnez vos dates (séjour minimum {MIN_NIGHTS} nuits) pour voir le
+                  Sélectionnez vos dates (séjour minimum {pricing.minNights} nuits) pour voir le
                   prix total.
                 </p>
               )}
@@ -323,7 +353,7 @@ export function BookingModal() {
                 jours désactivés : on bloque donc l'envoi ici, et l'API revalide. */}
             <button
               type="submit"
-              disabled={status === 'loading' || price.closedNights > 0}
+              disabled={status === 'loading' || price.closedNights > 0 || tooShort}
               className="btn-primary mt-6 w-full disabled:cursor-not-allowed disabled:opacity-70"
             >
               {status === 'loading' ? (

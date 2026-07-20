@@ -7,12 +7,22 @@ import { Host } from '@/components/Host';
 import { Reviews } from '@/components/Reviews';
 import { LocationMap } from '@/components/LocationMap';
 import { Footer } from '@/components/Footer';
+import { getPricingConfig } from '@/lib/db/settings';
+import { openSeasonLabel, priceFrom } from '@/lib/pricing';
 
-// Page d'accueil — entièrement statique (SSG).
-export default function HomePage() {
+// Page régénérée au plus toutes les 60 secondes.
+// Un prix affiché doit être exact : on ne peut pas dépendre uniquement de
+// revalidatePath, dont l'effet s'est révélé non garanti selon l'environnement.
+// Cette durée courte garantit la convergence, pour une seule requête base par
+// minute au maximum.
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const pricing = await getPricingConfig();
+
   return (
     <main>
-      <Hero />
+      <Hero priceFrom={priceFrom(pricing)} seasonLabel={openSeasonLabel(pricing)} />
       <About />
       <Amenities />
       <Gallery />
