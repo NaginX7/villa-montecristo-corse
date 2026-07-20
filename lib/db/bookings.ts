@@ -4,7 +4,7 @@
 // renvoyé par le type `date` de Postgres, et il évite toute conversion de
 // fuseau horaire entre la base, le serveur et le navigateur.
 
-import { and, desc, eq, gte, inArray } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from './index';
 import {
   blockedPeriods,
@@ -101,31 +101,37 @@ export async function getOccupiedRanges(): Promise<BookingRange[]> {
   const today = new Date();
   const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
-  const [reserved, blocked] = await Promise.all([
-    db
-      .select({ checkIn: bookings.checkIn, checkOut: bookings.checkOut })
-      .from(bookings)
-      .where(
-        and(
-          inArray(bookings.status, OCCUPYING_STATUSES),
-          gte(bookings.checkOut, todayISO)
-        )
-      ),
-    db
-      .select({ startDate: blockedPeriods.startDate, endDate: blockedPeriods.endDate })
-      .from(blockedPeriods)
-      .where(gte(blockedPeriods.endDate, todayISO)),
-  ]);
+  // Requêtes volontairement simples, puis filtrage en JavaScript.
+  // Une clause `inArray` combinée à un `Promise.all` se comportait
+  // différemment une fois compilée pour Vercel et ne remontait aucune ligne.
+  // Le volume (quelques dizaines de séjours par an) rend ce filtrage gratuit.
+  const reserved = await db
+    .select({
+      status: bookings.status,
+      checkIn: bookings.checkIn,
+      checkOut: bookings.checkOut,
+    })
+    .from(bookings);
+
+  const blocked = await db
+    .select({ startDate: blockedPeriods.startDate, endDate: blockedPeriods.endDate })
+    .from(blockedPeriods);
 
   const ranges: BookingRange[] = [];
 
   for (const r of reserved) {
-    const lastNight = shiftISO(r.checkOut, -1);
-    if (lastNight >= r.checkIn) ranges.push({ from: r.checkIn, to: lastNight });
+    if (!OCCUPYING_STATUSES.includes(r.status as BookingStatus)) continue;
+    const checkOut = String(r.checkOut);
+    const checkIn = String(r.checkIn);
+    if (checkOut < todayISO) continue; // séjour déjà passé
+    const lastNight = shiftISO(checkOut, -1);
+    if (lastNight >= checkIn) ranges.push({ from: checkIn, to: lastNight });
   }
   // Les périodes bloquées ont déjà une borne de fin incluse.
   for (const b of blocked) {
-    ranges.push({ from: b.startDate, to: b.endDate });
+    const end = String(b.endDate);
+    if (end < todayISO) continue;
+    ranges.push({ from: String(b.startDate), to: end });
   }
 
   return ranges;
