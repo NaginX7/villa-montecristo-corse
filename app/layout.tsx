@@ -2,10 +2,6 @@ import type { Metadata } from 'next';
 import { Cormorant_Garamond, Jost } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import { villaData } from '@/lib/content';
-import { BookingProvider } from '@/components/BookingContext';
-import { Nav } from '@/components/Nav';
-import { StickyCtaButton } from '@/components/StickyCtaButton';
-import { BookingModal } from '@/components/BookingModal';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({
@@ -79,50 +75,6 @@ export const metadata: Metadata = {
       },
 };
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'LodgingBusiness',
-  name: villaData.name,
-  description:
-    'Villa de plain-pied en location directe à Talasani, Haute-Corse (Costa Verde). Piscine privée chauffée, jardin clos de 10 ares, 4 chambres pour 11 voyageurs, plage de Moriani à 500 m.',
-  url: siteUrl,
-  telephone: villaData.phone,
-  email: villaData.email,
-  image: villaData.images.og,
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Talasani',
-    addressRegion: 'Haute-Corse',
-    postalCode: villaData.postalCode,
-    addressCountry: 'FR',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: villaData.coordinates.lat,
-    longitude: villaData.coordinates.lng,
-  },
-  priceRange: '€€€',
-  amenityFeature: [
-    'Piscine privée chauffée',
-    'Jardin clos',
-    'Climatisation',
-    'WiFi fibre',
-    'Parking gratuit',
-    'Barbecue / cuisine d’été',
-    'Accès plage à pied',
-    'Animaux acceptés',
-  ].map((name) => ({
-    '@type': 'LocationFeatureSpecification',
-    name,
-    value: true,
-  })),
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: villaData.rating.toString(),
-    reviewCount: villaData.reviewCount.toString(),
-  },
-};
-
 export default function RootLayout({
   children,
 }: {
@@ -130,20 +82,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" className={`${cormorant.variable} ${jost.variable}`}>
-      <head>
-        <script
-          type="application/ld+json"
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </head>
       <body>
-        <BookingProvider>
-          <Nav />
-          {children}
-          <StickyCtaButton />
-          <BookingModal />
-        </BookingProvider>
+        {children}
         <Analytics />
       </body>
     </html>

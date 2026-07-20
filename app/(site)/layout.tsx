@@ -1,0 +1,69 @@
+import { villaData } from '@/lib/content';
+import { BookingProvider } from '@/components/BookingContext';
+import { Nav } from '@/components/Nav';
+import { StickyCtaButton } from '@/components/StickyCtaButton';
+import { BookingModal } from '@/components/BookingModal';
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://villa-montecristo-corse.fr';
+
+// Données structurées : uniquement sur le site public, jamais dans le backoffice.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LodgingBusiness',
+  name: villaData.name,
+  description:
+    'Villa de plain-pied en location directe à Talasani, Haute-Corse (Costa Verde). Piscine privée chauffée, jardin clos de 10 ares, 4 chambres pour 11 voyageurs, plage de Moriani à 500 m.',
+  url: siteUrl,
+  telephone: villaData.phone,
+  email: villaData.email,
+  image: villaData.images.og,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Talasani',
+    addressRegion: 'Haute-Corse',
+    postalCode: villaData.postalCode,
+    addressCountry: 'FR',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: villaData.coordinates.lat,
+    longitude: villaData.coordinates.lng,
+  },
+  priceRange: '€€€',
+  amenityFeature: [
+    'Piscine privée chauffée',
+    'Jardin clos',
+    'Climatisation',
+    'WiFi fibre',
+    'Parking gratuit',
+    'Barbecue / cuisine d’été',
+    'Accès plage à pied',
+    'Animaux acceptés',
+  ].map((name) => ({
+    '@type': 'LocationFeatureSpecification',
+    name,
+    value: true,
+  })),
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: villaData.rating.toString(),
+    reviewCount: villaData.reviewCount.toString(),
+  },
+};
+
+export default function SiteLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <BookingProvider>
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <Nav />
+      {children}
+      <StickyCtaButton />
+      <BookingModal />
+    </BookingProvider>
+  );
+}
