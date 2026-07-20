@@ -24,7 +24,11 @@ export function getDb() {
     );
   }
   if (!cached) {
-    cached = drizzle(neon(url), { schema });
+    // `cache: 'no-store'` est indispensable : le driver Neon dialogue en HTTP
+    // via fetch, et Next.js met fetch en cache par défaut. Sans cela, les
+    // ECRITURES passent mais les LECTURES renvoient un resultat fige — une
+    // reservation annulee continuait a bloquer le calendrier.
+    cached = drizzle(neon(url, { fetchOptions: { cache: 'no-store' } }), { schema });
   }
   return cached;
 }
