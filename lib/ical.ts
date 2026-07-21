@@ -15,11 +15,23 @@ export type FeedSource = {
 };
 
 export type PlatformAvailability = {
-  ranges: DateRange[];
+  ranges: PlatformRange[];
   sources: FeedSource[];
 };
 
-type IcalEvent = { start: Date; end: Date | null };
+type IcalEvent = { start: Date; end: Date | null; summary: string };
+
+/** Origine d'une période, pour ventiler les statistiques par canal. */
+export type Platform = 'airbnb' | 'abritel' | 'booking';
+
+/** Une période issue d'une plateforme, avec son origine et sa nature.
+ *  `blocked` correspond aux dates que l'hôte a fermées lui-même sur la
+ *  plateforme : elles rendent la villa indisponible mais ne sont pas du
+ *  chiffre d'affaires. */
+export type PlatformRange = DateRange & {
+  platform: Platform;
+  kind: 'reserved' | 'blocked';
+};
 
 // Durée de mise en cache des flux (30 min). Les plateformes relisent de toute
 // façon les calendriers toutes les quelques heures : inutile d'interroger plus.
@@ -28,10 +40,33 @@ const FETCH_TIMEOUT_MS = 8000;
 
 function feeds() {
   return [
-    { name: 'Airbnb', url: process.env.ICAL_AIRBNB },
-    { name: 'Abritel', url: process.env.ICAL_ABRITEL },
-    { name: 'Booking.com', url: process.env.ICAL_BOOKING },
-  ].filter((f): f is { name: string; url: string } => Boolean(f.url));
+    { name: 'Airbnb', platform: 'airbnb' as Platform, url: process.env.ICAL_AIRBNB },
+    { name: 'Abritel', platform: 'abritel' as Platform, url: process.env.ICAL_ABRITEL },
+    { name: 'Booking.com', platform: 'booking' as Platform, url: process.env.ICAL_BOOKING },
+  ].filter((f): f is { name: string; platform: Platform; url: string } =>
+    Boolean(f.url)
+  );
+}
+
+/** Distingue un séjour vendu d'une simple fermeture de dates par l'hôte.
+ *
+ *  Les plateformes n'ont pas de champ dédié : seul le libellé les sépare.
+ *  Airbnb écrit « Reserved » pour une réservation et « Airbnb (Not available) »
+ *  pour un blocage ; Booking utilise « CLOSED ». En cas de doute on retient
+ *  `reserved` : mieux vaut surestimer l'activité commerciale que masquer un
+ *  séjour réel dans les statistiques. */
+export function classifyEvent(summary: string): 'reserved' | 'blocked' {
+  const s = summary.toLowerCase();
+  const blockedHints = [
+    'not available',
+    'unavailable',
+    'closed',
+    'blocked',
+    'indisponible',
+    'ferme',
+    'fermé',
+  ];
+  return blockedHints.some((hint) => s.includes(hint)) ? 'blocked' : 'reserved';
 }
 
 /** Les lignes iCal longues sont repliées : une suite commençant par un espace
@@ -52,7 +87,11 @@ function parseIcalDate(value: string): Date | null {
 
 export function parseIcal(text: string): IcalEvent[] {
   const events: IcalEvent[] = [];
-  let current: { start?: Date | null; end?: Date | null } | null = null;
+  let current: {
+    start?: Date | null;
+    end?: Date | null;
+    summary?: string;
+  } | null = null;
 
   for (const line of unfold(text).split(/\r?\n/)) {
     if (line.startsWith('BEGIN:VEVENT')) {
@@ -60,7 +99,13 @@ export function parseIcal(text: string): IcalEvent[] {
       continue;
     }
     if (line.startsWith('END:VEVENT')) {
-      if (current?.start) events.push({ start: current.start, end: current.end ?? null });
+      if (current?.start) {
+        events.push({
+          start: current.start,
+          end: current.end ?? null,
+          summary: current.summary ?? '',
+        });
+      }
       current = null;
       continue;
     }
@@ -74,6 +119,7 @@ export function parseIcal(text: string): IcalEvent[] {
 
     if (name === 'DTSTART') current.start = parseIcalDate(value);
     else if (name === 'DTEND') current.end = parseIcalDate(value);
+    else if (name === 'SUMMARY') current.summary = value.trim();
   }
 
   return events;
@@ -98,6 +144,28 @@ export function eventsToRanges(events: IcalEvent[]): DateRange[] {
 
     if (to < from) continue;
     ranges.push({ from, to });
+  }
+
+  return ranges;
+}
+
+/** Comme `eventsToRanges`, mais conserve l'origine et la nature de chaque
+ *  période — nécessaire pour ventiler les statistiques par canal. */
+function eventsToPlatformRanges(
+  events: IcalEvent[],
+  platform: Platform
+): PlatformRange[] {
+  const ranges: PlatformRange[] = [];
+
+  // Boucle propre plutôt qu'un appel à eventsToRanges suivi d'un map indexé :
+  // cette fonction écarte les événements invalides, ce qui décalerait les
+  // index et associerait un libellé au mauvais séjour.
+  for (const ev of events) {
+    const from = new Date(ev.start);
+    const to = ev.end ? new Date(ev.end) : new Date(ev.start);
+    if (ev.end) to.setDate(to.getDate() - 1); // DTEND exclusif
+    if (to < from) continue;
+    ranges.push({ from, to, platform, kind: classifyEvent(ev.summary) });
   }
 
   return ranges;
@@ -129,11 +197,11 @@ export async function getPlatformAvailability(): Promise<PlatformAvailability> {
   const results = await Promise.allSettled(
     configured.map(async (feed) => {
       const text = await fetchFeed(feed.url);
-      return eventsToRanges(parseIcal(text));
+      return eventsToPlatformRanges(parseIcal(text), feed.platform);
     })
   );
 
-  const ranges: DateRange[] = [];
+  const ranges: PlatformRange[] = [];
   const sources: FeedSource[] = [];
 
   results.forEach((result, i) => {
