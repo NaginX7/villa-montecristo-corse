@@ -62,8 +62,8 @@ export const villaData = {
   surface: 140, // m² habitables, de plain-pied
   landSurface: 1000, // m² de terrain clos (10 ares)
   // Les tarifs vivent dans lib/pricing.ts (PRICE_FROM en dérive automatiquement).
-  rating: 4.81,
-  reviewCount: 31,
+  rating: 4.82,
+  reviewCount: 33,
   phone: '+33 6 37 11 05 90',
   phoneHref: '+33637110590',
   email: 'resa@villa-montecristo-corse.fr',
@@ -172,8 +172,29 @@ export const villaData = {
     },
   ] satisfies Host[],
 
-  // Avis 5★ authentiques issus de l'annonce (extraits).
+  // Avis 5★ AUTHENTIQUES, relevés sur l'annonce Airbnb le 20/07/2026.
+  // Ce sont des extraits fidèles : les coupes se font en fin de phrase, sans
+  // rien reformuler. N'ajouter ici que des avis réellement publiés — un faux
+  // avis est une pratique commerciale trompeuse (sanction DGCCRF).
   reviews: [
+    {
+      text: 'Un séjour parfait ! La maison est moderne, spacieuse et d’une propreté impeccable. Un véritable lieu adapté aux familles : entre la piscine magnifique, la place de jeux et les nombreux accessoires pour enfants, tout est pensé pour faciliter la vie. Nous recommandons les yeux fermés !',
+      author: 'Mirlinda',
+      origin: 'Juillet 2026',
+      initials: 'M',
+    },
+    {
+      text: 'Nous, 3 adultes, 1 petit enfant et notre chien, nous nous sommes sentis parfaitement à l’aise dans cette belle maison. Le check-in et la communication ont très bien fonctionné. Nous recommandons vivement cette maison et nous la réserverions à nouveau.',
+      author: 'Severin',
+      origin: 'Berne, Suisse · Juin 2026',
+      initials: 'S',
+    },
+    {
+      text: 'Excellent encadrement sur place. Équipement au top dans la maison ainsi que dans la cuisine. Il ne manquait rien. Carton plein et fortement recommandé.',
+      author: 'Oliver',
+      origin: 'Juin 2026',
+      initials: 'O',
+    },
     {
       text: 'Très bon séjour en famille. La maison était très propre, spacieuse, agréable, calme et confortable. Le jardin et la terrasse super, la piscine chauffée comme convenu, et une plage accessible à pied.',
       author: 'Aurélie',
@@ -191,6 +212,42 @@ export const villaData = {
       author: 'Françoise',
       origin: 'Château-d’Oex, Suisse · Juillet 2025',
       initials: 'F',
+    },
+    {
+      text: 'Superbe séjour, logement conforme à la description. Idéal pour un séjour en famille, très grande pièce à vivre avec tout le confort nécessaire. Merci à Laurence pour ses bons conseils.',
+      author: 'Dominique',
+      origin: 'Mai 2025',
+      initials: 'D',
+    },
+    {
+      text: 'Venus en famille à 10, la maison était très agréable, propre et bien aménagée. La piscine chauffée était utilisable en cette fin avril, la terrasse très chouette et la cuisine bien équipée.',
+      author: 'Clémence',
+      origin: 'Mai 2025',
+      initials: 'C',
+    },
+    {
+      text: 'Nous avons passé une super semaine ! Tout y était pour passer une semaine de rêve : une maison adaptée pour notre famille nombreuse, la piscine chauffée, la plage à deux pas, les montagnes à proximité !',
+      author: 'Anne Lise',
+      origin: 'Avril 2025',
+      initials: 'AL',
+    },
+    {
+      text: 'Super vacances dans une grande maison avec piscine et tout ce que vous pourriez souhaiter. Généreusement équipée, il ne manque rien. Beaucoup d’espace, logement décoré avec beaucoup de goût.',
+      author: 'Madlen',
+      origin: 'Menziken, Suisse · Octobre 2024',
+      initials: 'M',
+    },
+    {
+      text: 'Nous étions deux familles et avons passé un agréable séjour à la Villa Montecristo. Christophe et Laurence réagissent très rapidement aux messages et sont facilement accessibles.',
+      author: 'Theresa',
+      origin: 'Août 2024',
+      initials: 'T',
+    },
+    {
+      text: 'Nous avons passé de très belles vacances en famille dans la maison de Christophe à Talasani. La maison est très confortable et spacieuse. Nous avons apprécié la grande table dans la salle à manger et sur la terrasse.',
+      author: 'Maria Beata',
+      origin: 'Octobre 2023',
+      initials: 'MB',
     },
   ] satisfies Review[],
 
