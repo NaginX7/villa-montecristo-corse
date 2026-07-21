@@ -65,18 +65,17 @@ export async function getPricingConfig(): Promise<PricingConfig> {
 
 export const PRICING_CACHE_TAG = 'pricing-config';
 
-/** ⚠️ NON UTILISÉE — conservée à titre de référence.
- *  Cette variante gardait bien la page d'accueil pré-rendue, mais
- *  `revalidateTag` / `revalidatePath` ne l'invalidaient pas de façon fiable :
- *  un changement de tarif restait invisible sur le site. Un prix affiché devant
- *  être exact, la page utilise désormais `getPricingConfig` avec
- *  `export const revalidate = 60`, et la performance est assurée par la mise en
- *  cache CDN déclarée dans next.config.js. Ne pas rebrancher sans avoir vérifié
- *  qu'une modification de tarif se propage réellement. */
+/** ⚠️ NON UTILISÉE — conservée à titre d'avertissement.
+ *
+ *  Cette variante gardait bien la page d'accueil pré-rendue, mais un changement
+ *  de tarif ne se propageait PAS : ni `revalidateTag`, ni `revalidatePath`, ni
+ *  l'expiration `revalidate: 60` ne régénéraient la page (vérifié sur 96 s).
+ *  Un prix affiché devant être exact, la page lit désormais directement la base.
+ *  Ne rebrancher qu'après avoir vérifié qu'une modification se propage vraiment. */
 export const getCachedPricingConfig = unstable_cache(
   async () => getPricingConfig(),
   ['pricing-config'],
-  { tags: [PRICING_CACHE_TAG], revalidate: 3600 }
+  { tags: [PRICING_CACHE_TAG], revalidate: 60 }
 );
 
 export async function savePricingConfig(input: unknown): Promise<PricingConfig> {

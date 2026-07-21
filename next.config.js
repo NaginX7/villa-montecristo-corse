@@ -29,20 +29,10 @@ const nextConfig = {
       });
     }
 
-    // La page d'accueil lit les tarifs en base : elle est donc rendue à la
-    // demande. On la fait mettre en cache par le CDN pour éviter une requête
-    // base à chaque visiteur, tout en gardant un prix à jour en moins d'une
-    // minute. `stale-while-revalidate` sert la version en cache pendant la
-    // régénération : aucun visiteur n'attend.
-    rules.push({
-      source: '/',
-      headers: [
-        {
-          key: 'Cache-Control',
-          value: 'public, s-maxage=60, stale-while-revalidate=300',
-        },
-      ],
-    });
+    // Aucun en-tête de cache sur '/' : la page lit les tarifs en base, Next.js
+    // la rend donc à la demande et impose alors `private, no-cache`, qui écrase
+    // toute valeur définie ici. Déclarer un s-maxage donnerait l'illusion d'une
+    // mise en cache qui n'a pas lieu.
 
     return rules;
   },

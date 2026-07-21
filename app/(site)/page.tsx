@@ -10,13 +10,13 @@ import { Footer } from '@/components/Footer';
 import { getPricingConfig } from '@/lib/db/settings';
 import { openSeasonLabel, priceFrom } from '@/lib/pricing';
 
-// Page régénérée au plus toutes les 60 secondes.
-// Un prix affiché doit être exact : on ne peut pas dépendre uniquement de
-// revalidatePath, dont l'effet s'est révélé non garanti selon l'environnement.
-// Cette durée courte garantit la convergence, pour une seule requête base par
-// minute au maximum.
-export const revalidate = 60;
-
+// Rendue à la demande, pour lire les tarifs en vigueur.
+//
+// Une version pré-rendue a été essayée (unstable_cache + revalidateTag +
+// revalidatePath) : la modification d'un tarif ne se propageait pas, même après
+// 96 secondes. Un prix affiché devant être exact, la lecture directe l'emporte
+// sur l'économie d'une requête base. Le surcoût mesuré est d'une trentaine de
+// millisecondes, le reste de la page étant du contenu figé.
 export default async function HomePage() {
   const pricing = await getPricingConfig();
 
