@@ -95,6 +95,38 @@ export const settings = pgTable('settings', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Articles de blog, rédigés depuis le backoffice.
+ *
+ *  Le corps est un tableau de blocs en JSON : on peut ajouter un type de bloc
+ *  sans migration, et la table des matières se dérive des blocs `heading`. */
+export const articles = pgTable(
+  'articles',
+  {
+    id: serial('id').primaryKey(),
+    slug: varchar('slug', { length: 160 }).notNull().unique(),
+    title: text('title').notNull(),
+    excerpt: text('excerpt').notNull().default(''),
+    category: varchar('category', { length: 80 }).notNull().default('Guide'),
+    coverSrc: text('cover_src'),
+    coverAlt: text('cover_alt').notNull().default(''),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    /** Renseignée au premier passage en « publié », puis conservée. */
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    blocks: jsonb('blocks').notNull().default([]),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    statusIdx: index('articles_status_idx').on(t.status),
+  })
+);
+
+export const ARTICLE_STATUSES = ['draft', 'published'] as const;
+export type ArticleStatus = (typeof ARTICLE_STATUSES)[number];
+
+export type ArticleRow = typeof articles.$inferSelect;
+export type NewArticleRow = typeof articles.$inferInsert;
+
 export type Booking = typeof bookings.$inferSelect;
 export type NewBooking = typeof bookings.$inferInsert;
 export type BlockedPeriod = typeof blockedPeriods.$inferSelect;

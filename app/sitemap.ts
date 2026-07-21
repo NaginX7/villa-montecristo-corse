@@ -1,9 +1,14 @@
 import type { MetadataRoute } from 'next';
-import { getPublishedArticles } from '@/lib/blog';
+import { listPublishedArticles } from '@/lib/db/articles';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+// Le sitemap liste les articles publiés : il se construit donc à la demande.
+// Pré-généré au build, il figerait la liste — et la lecture Neon en `no-store`
+// le fait de toute façon échouer.
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://villa-montecristo-corse.fr';
-  const posts = getPublishedArticles();
+  const posts = await listPublishedArticles();
 
   return [
     {
@@ -27,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // doit pas être proposé à l'indexation.
     ...posts.map((post) => ({
       url: `${base}/blog/${post.slug}`,
-      lastModified: new Date(post.date),
+      lastModified: new Date(post.publishedAt ?? post.createdAt),
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),

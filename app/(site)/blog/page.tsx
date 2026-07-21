@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  formatArticleDate,
-  getPublishedArticles,
-  readingMinutes,
-} from '@/lib/blog';
+import { formatArticleDate, readingMinutes } from '@/lib/blog';
+import { listPublishedArticles } from '@/lib/db/articles';
 import { ImageSlot } from '@/components/blog/ImageSlot';
 import { Footer } from '@/components/Footer';
 
@@ -15,8 +12,11 @@ export const metadata: Metadata = {
   alternates: { canonical: '/blog' },
 };
 
-export default function BlogIndexPage() {
-  const posts = getPublishedArticles();
+// Rendu a la demande : la liste vient de la base.
+export const dynamic = 'force-dynamic';
+
+export default async function BlogIndexPage() {
+  const posts = await listPublishedArticles();
 
   return (
     <main>
@@ -50,9 +50,11 @@ export default function BlogIndexPage() {
                     <p className="mt-5 flex flex-wrap items-center gap-x-2.5 text-xs text-stone">
                       <span className="eyebrow text-terracotta">{post.category}</span>
                       <span aria-hidden>·</span>
-                      <time dateTime={post.date}>{formatArticleDate(post.date)}</time>
+                      <time dateTime={post.publishedAt ?? post.createdAt}>
+                        {formatArticleDate(post.publishedAt ?? post.createdAt)}
+                      </time>
                       <span aria-hidden>·</span>
-                      <span>{readingMinutes(post)} min</span>
+                      <span>{readingMinutes(post.blocks)} min</span>
                     </p>
                     <h2 className="mt-2 font-serif text-2xl leading-snug text-ink transition-colors group-hover:text-terracotta">
                       {post.title}

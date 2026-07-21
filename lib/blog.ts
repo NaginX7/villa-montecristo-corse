@@ -1,154 +1,151 @@
-// Articles de blog.
+// Modèle d'article de blog.
 //
-// Le corps d'un article est décrit en blocs plutôt qu'en HTML libre : la table
-// des matières se construit alors automatiquement à partir des sections, et
-// les ancres ne peuvent pas se désynchroniser des titres.
+// Le corps est une liste PLATE de blocs : c'est ce que manipule l'éditeur du
+// backoffice. La table des matières se dérive des blocs `heading`, si bien
+// qu'elle ne peut pas se désynchroniser du contenu réellement publié.
 
 export type Block =
+  | { type: 'heading'; text: string }
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[] }
-  | { type: 'quote'; text: string }
   | { type: 'image'; src: string | null; alt: string; caption?: string };
 
-export type ArticleSection = {
-  /** Ancre utilisée par la table des matières. Doit être unique dans l'article. */
-  id: string;
+export const BLOCK_LABELS: Record<Block['type'], string> = {
+  heading: 'Titre',
+  p: 'Texte',
+  image: 'Image',
+  list: 'Liste à puces',
+};
+
+export type ArticleStatus = 'draft' | 'published';
+
+export type Article = {
+  id: number;
+  slug: string;
   title: string;
+  excerpt: string;
+  category: string;
+  cover: { src: string | null; alt: string };
+  status: ArticleStatus;
+  publishedAt: string | null; // ISO
+  createdAt: string; // ISO
+  updatedAt: string; // ISO
   blocks: Block[];
 };
 
-export type Article = {
-  slug: string;
-  title: string;
-  /** Résumé : sert d'accroche en tête d'article, de description SEO et de
-   *  texte de la vignette sur la page d'index. */
-  excerpt: string;
-  /** Date de publication, au format AAAA-MM-JJ. */
-  date: string;
-  category: string;
-  cover: { src: string | null; alt: string };
-  sections: ArticleSection[];
-  /** Un brouillon reste accessible par son URL mais n'apparaît ni sur la page
-   *  blog, ni dans le sitemap : de quoi relire un article avant publication
-   *  sans risquer de le voir référencé. */
-  draft?: boolean;
-};
+/** Bloc vierge, utilisé par l'éditeur quand on ajoute un bloc. */
+export function emptyBlock(type: Block['type']): Block {
+  switch (type) {
+    case 'heading':
+      return { type: 'heading', text: '' };
+    case 'p':
+      return { type: 'p', text: '' };
+    case 'list':
+      return { type: 'list', items: [''] };
+    case 'image':
+      return { type: 'image', src: null, alt: '', caption: '' };
+  }
+}
 
-/** Temps de lecture estimé, calculé plutôt que saisi à la main : il ne peut
- *  donc pas devenir faux quand on retouche le texte. Base 200 mots/minute. */
-export function readingMinutes(article: Article): number {
-  const words = article.sections
-    .flatMap((s) => [
-      s.title,
-      ...s.blocks.flatMap((b) => {
-        if (b.type === 'p' || b.type === 'quote') return [b.text];
-        if (b.type === 'list') return b.items;
-        return [b.caption ?? ''];
-      }),
-    ])
+/** Ancre stable dérivée d'un titre. */
+export function slugifyHeading(text: string): string {
+  return (
+    text
+      .normalize('NFD')
+      // Retire les accents (marques diacritiques combinantes), en
+      // échappements Unicode pour ne pas dépendre de l'encodage du fichier.
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'section'
+  );
+}
+
+export type TocEntry = { id: string; text: string; index: number };
+
+/** Table des matières + ancre de chaque titre.
+ *  Deux titres identiques recevraient la même ancre : on suffixe les doublons
+ *  pour que chaque lien du sommaire mène bien à un endroit distinct. */
+export function buildToc(blocks: Block[]): { toc: TocEntry[]; anchors: string[] } {
+  const seen = new Map<string, number>();
+  const anchors: string[] = [];
+  const toc: TocEntry[] = [];
+
+  blocks.forEach((block, index) => {
+    if (block.type !== 'heading' || !block.text.trim()) {
+      anchors.push('');
+      return;
+    }
+    const base = slugifyHeading(block.text);
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    const id = count === 1 ? base : `${base}-${count}`;
+    anchors.push(id);
+    toc.push({ id, text: block.text, index });
+  });
+
+  return { toc, anchors };
+}
+
+/** Temps de lecture estimé, calculé plutôt que saisi : il ne peut donc pas
+ *  devenir faux quand on retouche le texte. Base 200 mots/minute. */
+export function readingMinutes(blocks: Block[]): number {
+  const words = blocks
+    .flatMap((b) => {
+      if (b.type === 'list') return b.items;
+      if (b.type === 'image') return [b.caption ?? ''];
+      return [b.text];
+    })
     .join(' ')
     .trim()
-    .split(/\s+/).length;
+    .split(/\s+/)
+    .filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
 
 export function formatArticleDate(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('fr-FR', {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
 }
 
-// --- Articles ---------------------------------------------------------------
+/** Nettoie et valide des blocs venant du formulaire ou de la base.
+ *  Les blocs vides sont écartés : ils n'apportent rien et fausseraient la
+ *  table des matières comme le temps de lecture. */
+export function sanitizeBlocks(input: unknown): Block[] {
+  if (!Array.isArray(input)) return [];
+  const out: Block[] = [];
 
-const LOREM_1 =
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
-const LOREM_2 =
-  'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.';
-const LOREM_3 =
-  'Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.';
-const LOREM_4 =
-  'Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.';
+  for (const raw of input) {
+    if (!raw || typeof raw !== 'object') continue;
+    const b = raw as Record<string, unknown>;
 
-export const articles: Article[] = [
-  {
-    slug: 'modele-article',
-    title: 'Le titre de l’article tient sur deux lignes et donne envie de lire',
-    excerpt:
-      'Cet article sert de gabarit : il montre la mise en page complète, la table des matières automatique et l’encart de réservation. Remplacez simplement les textes et les images.',
-    date: '2026-07-20',
-    category: 'Modèle',
-    cover: { src: null, alt: 'Image de couverture de l’article, pleine largeur' },
-    draft: true,
-    sections: [
-      {
-        id: 'premiere-partie',
-        title: 'Une première partie qui plante le décor',
-        blocks: [
-          { type: 'p', text: LOREM_1 },
-          { type: 'p', text: LOREM_2 },
-        ],
-      },
-      {
-        id: 'deuxieme-partie',
-        title: 'Une deuxième partie, illustrée par une photo',
-        blocks: [
-          { type: 'p', text: LOREM_3 },
-          {
-            type: 'image',
-            src: null,
-            alt: 'Première illustration dans le corps de l’article',
-            caption: 'Une légende courte précise ce que montre la photo.',
-          },
-          { type: 'p', text: LOREM_4 },
-        ],
-      },
-      {
-        id: 'a-retenir',
-        title: 'Ce qu’il faut retenir',
-        blocks: [
-          { type: 'p', text: LOREM_1 },
-          {
-            type: 'list',
-            items: [
-              'Un premier point clé, court et concret.',
-              'Un deuxième point, qui apporte une information utile.',
-              'Un troisième point, qui donne envie de passer à l’action.',
-            ],
-          },
-          {
-            type: 'quote',
-            text: 'Une citation ou une phrase à retenir, mise en avant pour aérer la lecture.',
-          },
-        ],
-      },
-      {
-        id: 'pour-aller-plus-loin',
-        title: 'Pour aller plus loin',
-        blocks: [
-          { type: 'p', text: LOREM_2 },
-          {
-            type: 'image',
-            src: null,
-            alt: 'Seconde illustration, en fin d’article',
-            caption: 'La seconde image n’apparaît que sur les articles longs.',
-          },
-          { type: 'p', text: LOREM_3 },
-        ],
-      },
-    ],
-  },
-];
+    if (b.type === 'heading' || b.type === 'p') {
+      const text = typeof b.text === 'string' ? b.text.trim() : '';
+      if (text) out.push({ type: b.type, text });
+    } else if (b.type === 'list') {
+      const items = Array.isArray(b.items)
+        ? b.items.map((i) => String(i).trim()).filter(Boolean)
+        : [];
+      if (items.length) out.push({ type: 'list', items });
+    } else if (b.type === 'image') {
+      const src = typeof b.src === 'string' && b.src.trim() ? b.src.trim() : null;
+      const alt = typeof b.alt === 'string' ? b.alt.trim() : '';
+      const caption = typeof b.caption === 'string' ? b.caption.trim() : '';
+      // Une image sans source reste un emplacement à remplir : on la garde,
+      // elle matérialise l'intention dans la mise en page.
+      out.push({ type: 'image', src, alt, ...(caption ? { caption } : {}) });
+    }
+  }
 
-export function getArticle(slug: string): Article | undefined {
-  return articles.find((a) => a.slug === slug);
+  return out;
 }
 
-/** Articles publiés, du plus récent au plus ancien. */
-export function getPublishedArticles(): Article[] {
-  return articles
-    .filter((a) => !a.draft)
-    .sort((a, b) => b.date.localeCompare(a.date));
+export function slugify(text: string): string {
+  return slugifyHeading(text).slice(0, 120);
 }

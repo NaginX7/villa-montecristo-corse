@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {
+  buildToc,
   formatArticleDate,
   readingMinutes,
   type Article,
@@ -8,28 +9,31 @@ import {
 import { ImageSlot } from './ImageSlot';
 import { BookingAside } from './BookingAside';
 
-function BlockContent({ block }: { block: Block }) {
+function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
   switch (block.type) {
+    case 'heading':
+      return (
+        <h2
+          id={anchor || undefined}
+          className="mt-14 scroll-mt-28 font-serif text-3xl leading-tight text-ink sm:text-4xl"
+        >
+          {block.text}
+        </h2>
+      );
+
     case 'p':
       return <p className="mt-5 leading-[1.75] text-ink-mid">{block.text}</p>;
 
     case 'list':
       return (
         <ul className="mt-5 space-y-2.5">
-          {block.items.map((item) => (
-            <li key={item} className="flex gap-3 leading-[1.75] text-ink-mid">
+          {block.items.map((item, i) => (
+            <li key={i} className="flex gap-3 leading-[1.75] text-ink-mid">
               <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" />
               {item}
             </li>
           ))}
         </ul>
-      );
-
-    case 'quote':
-      return (
-        <blockquote className="mt-8 border-l-2 border-terracotta pl-6 font-serif text-2xl italic leading-snug text-ink">
-          {block.text}
-        </blockquote>
       );
 
     case 'image':
@@ -51,7 +55,9 @@ export function ArticleTemplate({
   article: Article;
   priceFrom: number;
 }) {
-  const minutes = readingMinutes(article);
+  const minutes = readingMinutes(article.blocks);
+  const { toc, anchors } = buildToc(article.blocks);
+  const dateShown = article.publishedAt ?? article.createdAt;
 
   return (
     <article className="bg-cream pb-24 pt-28 sm:pt-32">
@@ -62,7 +68,7 @@ export function ArticleTemplate({
             {article.category}
           </Link>
           <span aria-hidden>·</span>
-          <time dateTime={article.date}>{formatArticleDate(article.date)}</time>
+          <time dateTime={dateShown}>{formatArticleDate(dateShown)}</time>
           <span aria-hidden>·</span>
           <span>{minutes} min de lecture</span>
         </div>
@@ -71,13 +77,15 @@ export function ArticleTemplate({
           {article.title}
         </h1>
 
-        <p className="mt-6 text-lg leading-relaxed text-ink-mid">{article.excerpt}</p>
+        {article.excerpt && (
+          <p className="mt-6 text-lg leading-relaxed text-ink-mid">{article.excerpt}</p>
+        )}
       </header>
 
       <div className="mx-auto mt-10 max-w-container px-5 sm:px-8">
         <ImageSlot
           src={article.cover.src}
-          alt={article.cover.alt}
+          alt={article.cover.alt || article.title}
           ratio="aspect-[21/9]"
           priority
           sizes="100vw"
@@ -87,39 +95,34 @@ export function ArticleTemplate({
       {/* Corps : article à gauche, encart de réservation collant à droite */}
       <div className="mx-auto mt-14 grid max-w-container grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
         <div className="min-w-0">
-          {/* Table des matières, dérivée des sections : elle ne peut pas
-              se désynchroniser des titres réellement présents. */}
-          <nav
-            aria-label="Sommaire de l’article"
-            className="rounded-ui bg-sand p-6 sm:p-8"
-          >
-            <h2 className="eyebrow text-terracotta">Au sommaire</h2>
-            <ol className="mt-4 space-y-2.5">
-              {article.sections.map((section, i) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    className="flex gap-3 text-ink-mid transition-colors hover:text-terracotta"
-                  >
-                    <span className="font-serif text-terracotta">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    {section.title}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          {/* Table des matières dérivée des blocs `heading` : elle ne peut pas
+              se désynchroniser du contenu réellement publié. */}
+          {toc.length > 0 && (
+            <nav
+              aria-label="Sommaire de l’article"
+              className="rounded-ui bg-sand p-6 sm:p-8"
+            >
+              <h2 className="eyebrow text-terracotta">Au sommaire</h2>
+              <ol className="mt-4 space-y-2.5">
+                {toc.map((entry, i) => (
+                  <li key={entry.id}>
+                    <a
+                      href={`#${entry.id}`}
+                      className="flex gap-3 text-ink-mid transition-colors hover:text-terracotta"
+                    >
+                      <span className="font-serif text-terracotta">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      {entry.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
 
-          {article.sections.map((section) => (
-            <section key={section.id} className="mt-14 scroll-mt-28" id={section.id}>
-              <h2 className="font-serif text-3xl leading-tight text-ink sm:text-4xl">
-                {section.title}
-              </h2>
-              {section.blocks.map((block, i) => (
-                <BlockContent key={i} block={block} />
-              ))}
-            </section>
+          {article.blocks.map((block, i) => (
+            <BlockContent key={i} block={block} anchor={anchors[i] ?? ''} />
           ))}
 
           <hr className="mt-16 border-ink/10" />

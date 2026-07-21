@@ -10,6 +10,7 @@ const LINKS = [
   { label: 'Tableau de bord', href: '/admin' },
   { label: 'Calendrier', href: '/admin/calendrier' },
   { label: 'Réservations', href: '/admin/reservations' },
+  { label: 'Articles', href: '/admin/articles' },
   { label: 'Tarifs', href: '/admin/tarifs' },
   { label: 'Statistiques', href: '/admin/statistiques' },
 ];
