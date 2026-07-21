@@ -19,7 +19,13 @@ export type PlatformAvailability = {
   sources: FeedSource[];
 };
 
-type IcalEvent = { start: Date; end: Date | null; summary: string };
+type IcalEvent = {
+  start: Date;
+  end: Date | null;
+  summary: string;
+  uid: string;
+  description: string;
+};
 
 /** Origine d'une période, pour ventiler les statistiques par canal. */
 export type Platform = 'airbnb' | 'abritel' | 'booking';
@@ -31,6 +37,27 @@ export type Platform = 'airbnb' | 'abritel' | 'booking';
 export type PlatformRange = DateRange & {
   platform: Platform;
   kind: 'reserved' | 'blocked';
+};
+
+/** Une réservation plateforme enrichie, destinée au SEUL backoffice.
+ *
+ *  ⚠️ Contient des données personnelles (nom du voyageur, indice de téléphone,
+ *  lien vers la réservation). Ne jamais l'exposer sur une route publique :
+ *  `/api/availability` ne doit continuer à renvoyer que des dates. */
+export type PlatformReservation = {
+  id: string;
+  platform: Platform;
+  from: string; // AAAA-MM-JJ, première nuit
+  to: string; // AAAA-MM-JJ, dernière nuit
+  checkOut: string; // AAAA-MM-JJ, jour du départ
+  nights: number;
+  guestName: string | null;
+  phoneHint: string | null;
+  reservationUrl: string | null;
+  /** Vrai quand le lien pointe vers le tableau de bord et non vers la
+   *  réservation précise : toutes les plateformes ne fournissent pas d'URL. */
+  urlIsGeneric: boolean;
+  rawSummary: string;
 };
 
 // Durée de mise en cache des flux (30 min). Les plateformes relisent de toute
@@ -91,6 +118,8 @@ export function parseIcal(text: string): IcalEvent[] {
     start?: Date | null;
     end?: Date | null;
     summary?: string;
+    uid?: string;
+    description?: string;
   } | null = null;
 
   for (const line of unfold(text).split(/\r?\n/)) {
@@ -104,6 +133,8 @@ export function parseIcal(text: string): IcalEvent[] {
           start: current.start,
           end: current.end ?? null,
           summary: current.summary ?? '',
+          uid: current.uid ?? '',
+          description: current.description ?? '',
         });
       }
       current = null;
@@ -120,9 +151,55 @@ export function parseIcal(text: string): IcalEvent[] {
     if (name === 'DTSTART') current.start = parseIcalDate(value);
     else if (name === 'DTEND') current.end = parseIcalDate(value);
     else if (name === 'SUMMARY') current.summary = value.trim();
+    else if (name === 'UID') current.uid = value.trim();
+    else if (name === 'DESCRIPTION') current.description = value.trim();
   }
 
   return events;
+}
+
+/** Lien direct vers la réservation, quand la plateforme le fournit.
+ *  Airbnb place une « Reservation URL » dans la description ; Booking et
+ *  Abritel n'en fournissent pas, on renvoie alors leur tableau de bord. */
+const PLATFORM_DASHBOARDS: Record<Platform, string> = {
+  airbnb: 'https://www.airbnb.fr/hosting/reservations',
+  booking: 'https://admin.booking.com',
+  abritel: 'https://www.abritel.fr/gestion/reservations',
+};
+
+function extractReservationUrl(description: string): string | null {
+  // Les descriptions iCal échappent les retours à la ligne en "\n".
+  const cleaned = description.replace(/\\n/g, '\n');
+  const match = cleaned.match(/https?:\/\/[^\s\\<>"']+/);
+  return match ? match[0] : null;
+}
+
+/** Nom du voyageur, lorsqu'il figure dans le libellé.
+ *  Airbnb écrit simplement « Reserved » ; Abritel et Booking font parfois
+ *  suivre d'un nom. On écarte les libellés purement techniques. */
+function extractGuestName(summary: string): string | null {
+  const s = summary.trim();
+  if (!s) return null;
+
+  const separators = [' - ', ' – ', ': '];
+  for (const sep of separators) {
+    const i = s.indexOf(sep);
+    if (i > -1) {
+      const candidate = s.slice(i + sep.length).trim();
+      if (candidate && !/^(reserved|not available|closed|blocked)$/i.test(candidate)) {
+        return candidate;
+      }
+    }
+  }
+
+  // Un libellé qui n'est pas un mot-clé connu est probablement déjà un nom.
+  if (!/^(reserved|réservé|reservation|réservation|busy|booked)$/i.test(s)) return s;
+  return null;
+}
+
+function extractPhoneHint(description: string): string | null {
+  const m = description.match(/(?:last\s*4\s*digits?|derniers?\s*chiffres?)[^\d]{0,12}(\d{2,4})/i);
+  return m ? m[1] : null;
 }
 
 /** Convertit des événements iCal en plages de NUITS bloquées, bornes incluses.
@@ -222,6 +299,82 @@ export async function getPlatformAvailability(): Promise<PlatformAvailability> {
   });
 
   return { ranges, sources };
+}
+
+function toISO(d: Date): string {
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+/** Réservations des plateformes, enrichies pour le backoffice.
+ *
+ *  ⚠️ RÉSERVÉ AUX PAGES ADMIN : contient des données personnelles.
+ *  Les dates simplement fermées par l'hôte sont écartées — ce ne sont pas des
+ *  réservations. */
+export async function getPlatformReservations(): Promise<{
+  reservations: PlatformReservation[];
+  sources: FeedSource[];
+}> {
+  const configured = feeds();
+  if (configured.length === 0) return { reservations: [], sources: [] };
+
+  const results = await Promise.allSettled(
+    configured.map(async (feed) => {
+      const text = await fetchFeed(feed.url);
+      return { platform: feed.platform, events: parseIcal(text) };
+    })
+  );
+
+  const reservations: PlatformReservation[] = [];
+  const sources: FeedSource[] = [];
+
+  results.forEach((result, i) => {
+    const name = configured[i].name;
+    if (result.status !== 'fulfilled') {
+      sources.push({ name, ok: false, count: 0, error: 'flux injoignable' });
+      return;
+    }
+
+    const { platform, events } = result.value;
+    let count = 0;
+
+    for (const ev of events) {
+      if (classifyEvent(ev.summary) !== 'reserved') continue;
+
+      const from = new Date(ev.start);
+      const checkOut = ev.end ? new Date(ev.end) : new Date(ev.start);
+      const to = new Date(checkOut);
+      if (ev.end) to.setDate(to.getDate() - 1); // DTEND exclusif
+      if (to < from) continue;
+
+      const nights =
+        Math.round((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+
+      const url = extractReservationUrl(ev.description);
+      count++;
+      reservations.push({
+        id: ev.uid || `${platform}-${toISO(from)}`,
+        platform,
+        from: toISO(from),
+        to: toISO(to),
+        checkOut: toISO(checkOut),
+        nights,
+        guestName: extractGuestName(ev.summary),
+        phoneHint: extractPhoneHint(ev.description),
+        reservationUrl: url ?? PLATFORM_DASHBOARDS[platform],
+        urlIsGeneric: !url,
+        rawSummary: ev.summary,
+      });
+    }
+
+    sources.push({ name, ok: true, count });
+  });
+
+  // Les séjours à venir d'abord, puis les plus récents.
+  reservations.sort((a, b) => a.from.localeCompare(b.from));
+
+  return { reservations, sources };
 }
 
 /** Vrai si l'intervalle [from, to) chevauche l'une des plages bloquées. */
