@@ -1,16 +1,11 @@
 import { isDatabaseConfigured } from '@/lib/db';
 import { getCalendarRanges, listBlockedPeriods } from '@/lib/db/bookings';
-import { getPlatformAvailability } from '@/lib/ical';
-import { CalendarView } from '@/components/admin/CalendarView';
+import { getPlatformReservations } from '@/lib/ical';
+import { CalendarView, type CalendarStay } from '@/components/admin/CalendarView';
 import { ComingSoon } from '@/components/admin/ComingSoon';
+import { anchorId } from '@/lib/anchor';
 
 export const dynamic = 'force-dynamic';
-
-function toISO(d: Date): string {
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
 
 export default async function CalendrierPage() {
   if (!isDatabaseConfigured()) {
@@ -32,15 +27,44 @@ export default async function CalendrierPage() {
     listBlockedPeriods(),
   ]);
 
-  // Réservations issues des plateformes : lues en direct, jamais stockées.
-  let platformRanges: { from: string; to: string }[] = [];
+  // Réservations des plateformes, avec le nom du voyageur quand il est fourni.
   let platformError = false;
+  let platformStays: CalendarStay[] = [];
   try {
-    const { ranges: p } = await getPlatformAvailability();
-    platformRanges = p.map((r) => ({ from: toISO(r.from), to: toISO(r.to) }));
+    const { reservations } = await getPlatformReservations();
+    platformStays = reservations.map((r) => ({
+      id: anchorId('res', r.id),
+      from: r.from,
+      to: r.to,
+      channel: r.platform,
+      label: r.guestName ?? 'Séjour réservé',
+      href: `/admin/reservations?onglet=plateformes#${anchorId('res', r.id)}`,
+    }));
   } catch {
     platformError = true;
   }
+
+  const directStays: CalendarStay[] = ranges
+    .filter((r) => r.origin === 'direct')
+    .map((r) => ({
+      id: `booking-${r.bookingId}`,
+      from: r.from,
+      to: r.to,
+      channel: 'direct',
+      label: r.label,
+      href: `/admin/reservations?onglet=directes#booking-${r.bookingId}`,
+    }));
+
+  const manualStays: CalendarStay[] = ranges
+    .filter((r) => r.origin === 'manual')
+    .map((r) => ({
+      id: `block-${r.bookingId}`,
+      from: r.from,
+      to: r.to,
+      channel: 'manual',
+      label: r.label,
+      href: null, // les blocages se gèrent sur cette page même
+    }));
 
   const exportToken = process.env.ICAL_EXPORT_TOKEN ?? null;
   const siteUrl =
@@ -48,8 +72,7 @@ export default async function CalendrierPage() {
 
   return (
     <CalendarView
-      ranges={ranges}
-      platformRanges={platformRanges}
+      stays={[...directStays, ...platformStays, ...manualStays]}
       platformError={platformError}
       blocks={blocks.map((b) => ({
         id: b.id,

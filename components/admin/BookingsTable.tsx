@@ -94,7 +94,11 @@ export function BookingsTable({ bookings }: { bookings: Booking[] }) {
           const busy = busyId === b.id;
 
           return (
-            <article key={b.id} className="rounded-ui bg-cream p-6">
+            <article
+              key={b.id}
+              id={`booking-${b.id}`}
+              className="booking-card scroll-mt-28 rounded-ui bg-cream p-6"
+            >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-3">

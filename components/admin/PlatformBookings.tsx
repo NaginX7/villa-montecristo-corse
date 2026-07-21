@@ -1,5 +1,6 @@
 import type { FeedSource, PlatformReservation } from '@/lib/ical';
 import { formatEuro } from '@/lib/pricing';
+import { anchorId } from '@/lib/anchor';
 
 const PLATFORM_LABELS: Record<string, string> = {
   airbnb: 'Airbnb',
@@ -166,7 +167,10 @@ function Card({
   const label = PLATFORM_LABELS[r.platform] ?? r.platform;
 
   return (
-    <article className="rounded-ui bg-cream p-6">
+    <article
+      id={anchorId('res', r.id)}
+      className="booking-card scroll-mt-28 rounded-ui bg-cream p-6"
+    >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">

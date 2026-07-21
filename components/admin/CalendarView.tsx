@@ -2,17 +2,48 @@
 
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { DayPicker } from 'react-day-picker';
+import { DayPicker, type DayContentProps } from 'react-day-picker';
 import 'react-day-picker/dist/style.css';
 import { fr } from 'date-fns/locale';
 
-type Range = { from: string; to: string };
-type SourcedRange = Range & { origin: 'direct' | 'manual'; label: string };
+export type CalendarStay = {
+  id: string;
+  from: string; // AAAA-MM-JJ, première nuit
+  to: string; // AAAA-MM-JJ, dernière nuit (incluse)
+  channel: 'direct' | 'airbnb' | 'abritel' | 'booking' | 'manual';
+  label: string;
+  href: string | null;
+};
+
 type Block = { id: number; startDate: string; endDate: string; reason: string | null };
+
+const CHANNEL_LABELS: Record<CalendarStay['channel'], string> = {
+  direct: 'Réservation directe',
+  airbnb: 'Airbnb',
+  abritel: 'Abritel',
+  booking: 'Booking.com',
+  manual: 'Bloqué manuellement',
+};
+
+// Deux nuances par canal : deux séjours voisins alternent, ce qui rend
+// visible la coupure entre eux même lorsqu'ils se touchent.
+const CHANNEL_COLORS: Record<CalendarStay['channel'], [string, string]> = {
+  direct: ['#c4714a', '#a85a38'],
+  airbnb: ['#2a6b8a', '#1f5068'],
+  abritel: ['#3d5a4a', '#2c4436'],
+  booking: ['#8a857a', '#6f6a60'],
+  manual: ['#3a3a36', '#57574f'],
+};
 
 function parseISO(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, m - 1, d);
+}
+
+function toISO(d: Date): string {
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
 function formatFR(iso: string): string {
@@ -26,26 +57,24 @@ function formatFR(iso: string): string {
 function todayISO(offset = 0): string {
   const d = new Date();
   d.setDate(d.getDate() + offset);
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
+  return toISO(d);
 }
 
-const COLORS = {
-  direct: '#c4714a',
-  manual: '#3a3a36',
-  platform: '#2a6b8a',
+type DayInfo = {
+  stay: CalendarStay;
+  color: string;
+  isStart: boolean;
+  isEnd: boolean;
+  nights: number;
 };
 
 export function CalendarView({
-  ranges,
-  platformRanges,
+  stays,
   platformError,
   blocks,
   exportUrl,
 }: {
-  ranges: SourcedRange[];
-  platformRanges: Range[];
+  stays: CalendarStay[];
   platformError: boolean;
   blocks: Block[];
   exportUrl: string | null;
@@ -57,15 +86,42 @@ export function CalendarView({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [hovered, setHovered] = useState<DayInfo | null>(null);
 
-  const modifiers = useMemo(() => {
-    const toRange = (r: Range) => ({ from: parseISO(r.from), to: parseISO(r.to) });
-    return {
-      direct: ranges.filter((r) => r.origin === 'direct').map(toRange),
-      manual: ranges.filter((r) => r.origin === 'manual').map(toRange),
-      platform: platformRanges.map(toRange),
-    };
-  }, [ranges, platformRanges]);
+  // Table jour -> séjour : elle porte toute l'intelligence de la vue
+  // (couleur, extrémités, infobulle, destination au clic).
+  const dayMap = useMemo(() => {
+    const map = new Map<string, DayInfo>();
+    const perChannelIndex: Record<string, number> = {};
+
+    // Tri par date : l'alternance de nuance suit l'ordre du calendrier.
+    const sorted = [...stays].sort((a, b) => a.from.localeCompare(b.from));
+
+    for (const stay of sorted) {
+      const idx = (perChannelIndex[stay.channel] ?? 0) + 1;
+      perChannelIndex[stay.channel] = idx;
+      const palette = CHANNEL_COLORS[stay.channel];
+      const color = palette[idx % 2];
+
+      const from = parseISO(stay.from);
+      const to = parseISO(stay.to);
+      const nights =
+        Math.round((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+
+      const cursor = new Date(from);
+      for (let i = 0; i < nights; i++) {
+        map.set(toISO(cursor), {
+          stay,
+          color,
+          isStart: i === 0,
+          isEnd: i === nights - 1,
+          nights,
+        });
+        cursor.setDate(cursor.getDate() + 1);
+      }
+    }
+    return map;
+  }, [stays]);
 
   const addBlock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,7 +166,52 @@ export function CalendarView({
     }
   };
 
-  const directCount = ranges.filter((r) => r.origin === 'direct').length;
+  const counts = stays.reduce(
+    (acc, s) => {
+      if (s.channel === 'direct') acc.direct++;
+      else if (s.channel === 'manual') acc.manual++;
+      else acc.platform++;
+      return acc;
+    },
+    { direct: 0, platform: 0, manual: 0 }
+  );
+
+  const DayCell = (props: DayContentProps) => {
+    const iso = toISO(props.date);
+    const info = dayMap.get(iso);
+    const day = props.date.getDate();
+
+    if (!info) return <span className="text-ink-mid">{day}</span>;
+
+    const tooltip = `${info.stay.label} · ${CHANNEL_LABELS[info.stay.channel]} · ${
+      info.nights
+    } nuit${info.nights > 1 ? 's' : ''} (${formatFR(info.stay.from)} → ${formatFR(
+      info.stay.to
+    )})${info.stay.href ? ' — cliquer pour ouvrir la réservation' : ''}`;
+
+    return (
+      <span
+        title={tooltip}
+        onMouseEnter={() => setHovered(info)}
+        onFocus={() => setHovered(info)}
+        className="flex h-full w-full items-center justify-center font-medium text-cream"
+        style={{
+          backgroundColor: info.color,
+          // Les extrémités arrondies séparent visuellement deux séjours
+          // qui se suivent sans jour libre entre eux.
+          borderTopLeftRadius: info.isStart ? 6 : 0,
+          borderBottomLeftRadius: info.isStart ? 6 : 0,
+          borderTopRightRadius: info.isEnd ? 6 : 0,
+          borderBottomRightRadius: info.isEnd ? 6 : 0,
+          marginLeft: info.isStart ? 3 : 0,
+          marginRight: info.isEnd ? 3 : 0,
+          cursor: info.stay.href ? 'pointer' : 'default',
+        }}
+      >
+        {day}
+      </span>
+    );
+  };
 
   return (
     <div className="space-y-10">
@@ -118,10 +219,9 @@ export function CalendarView({
         <p className="eyebrow text-terracotta">Backoffice</p>
         <h1 className="mt-3 font-serif text-4xl text-ink">Calendrier</h1>
         <p className="mt-2 text-ink-mid">
-          {directCount} réservation{directCount > 1 ? 's' : ''} en direct ·{' '}
-          {platformRanges.length} période{platformRanges.length > 1 ? 's' : ''} venant
-          des plateformes · {blocks.length} blocage{blocks.length > 1 ? 's' : ''} manuel
-          {blocks.length > 1 ? 's' : ''}
+          {counts.direct} séjour{counts.direct > 1 ? 's' : ''} en direct ·{' '}
+          {counts.platform} via les plateformes · {counts.manual} blocage
+          {counts.manual > 1 ? 's' : ''} manuel{counts.manual > 1 ? 's' : ''}
         </p>
       </div>
 
@@ -132,36 +232,68 @@ export function CalendarView({
         </p>
       )}
 
-      {/* Légende */}
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-        {[
-          { color: COLORS.direct, label: 'Réservé en direct' },
-          { color: COLORS.platform, label: 'Airbnb / Abritel / Booking' },
-          { color: COLORS.manual, label: 'Bloqué manuellement' },
-        ].map((l) => (
-          <span key={l.label} className="flex items-center gap-2 text-ink-mid">
+        {(['direct', 'airbnb', 'abritel', 'booking', 'manual'] as const).map((c) => (
+          <span key={c} className="flex items-center gap-2 text-ink-mid">
             <span
               className="inline-block h-3 w-3 rounded-sm"
-              style={{ backgroundColor: l.color }}
+              style={{ backgroundColor: CHANNEL_COLORS[c][0] }}
             />
-            {l.label}
+            {CHANNEL_LABELS[c]}
           </span>
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-ui bg-cream p-4 sm:p-6">
+      {/* Bandeau de survol : évite une infobulle flottante, qui serait coupée
+          par le défilement horizontal du calendrier. */}
+      <div
+        className="min-h-[4.5rem] rounded-ui bg-cream px-5 py-4"
+        aria-live="polite"
+      >
+        {hovered ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-serif text-xl text-ink">{hovered.stay.label}</p>
+              <p className="mt-0.5 text-sm text-stone">
+                {CHANNEL_LABELS[hovered.stay.channel]} · {hovered.nights} nuit
+                {hovered.nights > 1 ? 's' : ''} · {formatFR(hovered.stay.from)} →{' '}
+                {formatFR(hovered.stay.to)}
+              </p>
+            </div>
+            {hovered.stay.href && (
+              <button
+                type="button"
+                onClick={() => router.push(hovered.stay.href!)}
+                className="rounded-ui border border-terracotta/40 px-4 py-2 text-xs uppercase tracking-[0.1em] text-terracotta-dark transition-colors hover:bg-terracotta/10"
+              >
+                Ouvrir la réservation
+              </button>
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-stone">
+            Survolez un jour réservé pour voir le nom du voyageur, cliquez pour ouvrir
+            sa réservation.
+          </p>
+        )}
+      </div>
+
+      <div
+        className="overflow-x-auto rounded-ui bg-cream p-4 sm:p-6"
+        onMouseLeave={() => setHovered(null)}
+      >
         <DayPicker
           mode="default"
           locale={fr}
           numberOfMonths={3}
           weekStartsOn={1}
           fromMonth={new Date()}
-          modifiers={modifiers}
-          modifiersStyles={{
-            direct: { backgroundColor: COLORS.direct, color: '#fdfaf7' },
-            platform: { backgroundColor: COLORS.platform, color: '#fdfaf7' },
-            manual: { backgroundColor: COLORS.manual, color: '#fdfaf7' },
+          components={{ DayContent: DayCell }}
+          onDayClick={(day) => {
+            const info = dayMap.get(toISO(day));
+            if (info?.stay.href) router.push(info.stay.href);
           }}
+          classNames={{ day: 'rdp-day admin-day' }}
         />
       </div>
 

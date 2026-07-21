@@ -121,3 +121,31 @@
   opacity: 0.4;
   text-decoration: line-through;
 }
+
+/* ---- Calendrier du backoffice ---- */
+/* La pastille colorée est peinte par le contenu du jour : la cellule doit
+   donc lui laisser toute la place, sans marge ni fond propre. */
+.admin-day {
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.admin-day > span {
+  display: flex;
+  height: var(--rdp-cell-size);
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.15s ease;
+}
+
+.admin-day:hover > span[style] {
+  filter: brightness(1.12);
+}
+
+/* Carte de réservation atteinte depuis le calendrier : on la signale, sinon
+   l'utilisateur ne sait pas laquelle des cartes il vient d'ouvrir. */
+.booking-card:target {
+  box-shadow: 0 0 0 2px var(--color-terracotta);
+}
