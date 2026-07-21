@@ -73,6 +73,12 @@ export const villaData = {
   // (marqueur du lieu, et non centrage de la carte). Alimente à la fois
   // l'iframe de la section Localisation et le geo du Schema.org.
   coordinates: { lat: 42.4137315, lng: 9.5319918 },
+  // Identifiant de la fiche Google Business (CID, converti en décimal depuis
+  // le 0x8b0eed2caf098db6 de l'URL Maps). On l'utilise plutôt qu'une recherche
+  // par nom : une autre « Villa Montecristo » existe à Corfou, et le CID
+  // désigne sans ambiguïté la bonne fiche.
+  googleCid: '10020206997116915126',
+  googleMapsUrl: 'https://maps.google.com/?cid=10020206997116915126',
 
   distances: [
     {

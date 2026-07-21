@@ -4,8 +4,10 @@ import { villaData } from '@/lib/content';
 import { Reveal } from './Reveal';
 
 export function LocationMap() {
-  const { lat, lng } = villaData.coordinates;
-  const embedSrc = `https://maps.google.com/maps?q=${lat},${lng}&z=12&output=embed`;
+  // Carte centrée sur la fiche Google Business : le marqueur porte le nom de
+  // la villa au lieu d'un point anonyme. `z=12` garde une vue large, qui situe
+  // la villa dans sa région sans exposer la maison.
+  const embedSrc = `https://maps.google.com/maps?cid=${villaData.googleCid}&z=12&output=embed`;
 
   return (
     <section id="location" className="bg-sand py-24 sm:py-32">
