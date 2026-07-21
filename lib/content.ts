@@ -69,7 +69,10 @@ export const villaData = {
   email: 'resa@villa-montecristo-corse.fr',
   hostName: 'Christophe',
   coHostName: 'Laurence',
-  coordinates: { lat: 42.3725, lng: 9.516 },
+  // Position exacte, relevée sur la fiche Google Business de la villa
+  // (marqueur du lieu, et non centrage de la carte). Alimente à la fois
+  // l'iframe de la section Localisation et le geo du Schema.org.
+  coordinates: { lat: 42.4137315, lng: 9.5319918 },
 
   distances: [
     {
