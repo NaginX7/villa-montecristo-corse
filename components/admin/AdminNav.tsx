@@ -11,6 +11,7 @@ const LINKS = [
   { label: 'Calendrier', href: '/admin/calendrier' },
   { label: 'Réservations', href: '/admin/reservations' },
   { label: 'Tarifs', href: '/admin/tarifs' },
+  { label: 'Statistiques', href: '/admin/statistiques' },
 ];
 
 export function AdminNav() {
