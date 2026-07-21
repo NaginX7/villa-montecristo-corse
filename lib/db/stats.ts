@@ -42,6 +42,13 @@ export type MonthStat = {
   nights: number;
   revenue: number;
   capacity: number;
+  /** Séjours ayant au moins une nuit dans le mois. Un séjour à cheval sur
+   *  deux mois est donc compté dans chacun : il y occupe bien la villa. */
+  bookings: number;
+  /** Vrai si une partie du chiffre du mois vient d'une plateforme, donc
+   *  estimée. Se calcule par mois : un mois sans séjour plateforme affiche un
+   *  montant exact, même si l'année en contient. */
+  hasEstimates: boolean;
 };
 
 export type Stats = {
@@ -85,6 +92,8 @@ export async function getStats(
     capacity: Object.prototype.hasOwnProperty.call(pricing.nightlyRates, month)
       ? daysInMonth(year, month)
       : 0,
+    bookings: 0,
+    hasEstimates: false,
   }));
 
   const channels = new Map<Channel, ChannelStat>();
@@ -117,14 +126,27 @@ export async function getStats(
 
   /** Ventile un séjour nuit par nuit : un séjour à cheval sur deux mois est
    *  réparti au prorata plutôt qu'attribué au seul mois d'arrivée. */
-  const spread = (from: Date, nights: number, perNight: number) => {
+  const spread = (
+    from: Date,
+    nights: number,
+    perNight: number,
+    estimated: boolean
+  ) => {
     const cursor = new Date(from);
+    // Un séjour n'est compté qu'une fois par mois, même s'il y occupe
+    // plusieurs nuits.
+    const touched = new Set<number>();
     for (let i = 0; i < nights; i++) {
       if (cursor.getFullYear() === year) {
         byMonth[cursor.getMonth()].nights += 1;
         byMonth[cursor.getMonth()].revenue += perNight;
+        touched.add(cursor.getMonth());
       }
       cursor.setDate(cursor.getDate() + 1);
+    }
+    for (const m of touched) {
+      byMonth[m].bookings += 1;
+      if (estimated) byMonth[m].hasEstimates = true;
     }
   };
 
@@ -161,7 +183,7 @@ export async function getStats(
       revenue += price;
       directRevenue += price;
       bump('direct', nights, price, false);
-      spread(checkIn, nights, nights > 0 ? price / nights : 0);
+      spread(checkIn, nights, nights > 0 ? price / nights : 0, false);
     }
   }
 
@@ -205,7 +227,8 @@ export async function getStats(
       spread(
         range.from,
         nights,
-        nightsThisYear > 0 ? estimatedRevenue / nightsThisYear : 0
+        nightsThisYear > 0 ? estimatedRevenue / nightsThisYear : 0,
+        true
       );
     }
   } catch (err) {

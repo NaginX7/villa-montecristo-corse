@@ -1,12 +1,11 @@
-import { NIGHTLY_RATES, CLEANING_FEE, MIN_NIGHTS, PRICE_FROM, OPEN_SEASON_LABEL, formatEuro } from '@/lib/pricing';
+import { MONTH_NAMES, formatEuro, openSeasonLabel, priceFrom } from '@/lib/pricing';
 import { villaData } from '@/lib/content';
+import { isDatabaseConfigured } from '@/lib/db';
+import { getPricingConfig } from '@/lib/db/settings';
+import { getStats } from '@/lib/db/stats';
+import { DashboardKpis, type KpiSet } from '@/components/admin/DashboardKpis';
 
 export const dynamic = 'force-dynamic';
-
-const MONTHS = [
-  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
-  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
-];
 
 type Status = 'ok' | 'todo' | 'off';
 
@@ -40,9 +39,9 @@ function StatusRow({
   );
 }
 
-export default function AdminDashboard() {
+export default async function AdminDashboard() {
   // Simples booléens : aucune valeur sensible n'est lue ni affichée.
-  const hasDatabase = Boolean(process.env.DATABASE_URL);
+  const hasDatabase = isDatabaseConfigured();
   const hasResend = Boolean(process.env.RESEND_API_KEY);
   const icalFeeds = [
     process.env.ICAL_AIRBNB,
@@ -51,7 +50,38 @@ export default function AdminDashboard() {
   ].filter(Boolean).length;
   const indexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true';
 
-  const openMonths = Object.keys(NIGHTLY_RATES).map(Number).sort((a, b) => a - b);
+  // Tarifs réellement en vigueur, et non les valeurs par défaut du code.
+  const pricing = await getPricingConfig();
+  const openMonths = Object.keys(pricing.nightlyRates)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+
+  const stats = await getStats(currentYear, pricing);
+  const thisMonth = stats.byMonth[currentMonth];
+
+  const monthKpis: KpiSet = {
+    revenue: thisMonth.revenue,
+    occupancyRate:
+      thisMonth.capacity > 0
+        ? Math.round((thisMonth.nights / thisMonth.capacity) * 100)
+        : null,
+    bookings: thisMonth.bookings,
+    nights: thisMonth.nights,
+    // Propre au mois : un mois sans séjour plateforme affiche un montant exact.
+    hasEstimates: thisMonth.hasEstimates,
+  };
+
+  const yearKpis: KpiSet = {
+    revenue: stats.revenue,
+    occupancyRate: stats.occupancyRate,
+    bookings: stats.confirmedCount,
+    nights: stats.nightsBooked,
+    hasEstimates: stats.byChannel.some((c) => c.estimated),
+  };
 
   return (
     <div className="space-y-10">
@@ -63,19 +93,12 @@ export default function AdminDashboard() {
         </p>
       </div>
 
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[
-          { value: formatEuro(PRICE_FROM), label: 'à partir de / nuit' },
-          { value: `${MIN_NIGHTS} nuits`, label: 'séjour minimum' },
-          { value: formatEuro(CLEANING_FEE), label: 'forfait ménage' },
-          { value: `${openMonths.length} mois`, label: 'de saison' },
-        ].map((s) => (
-          <div key={s.label} className="rounded-ui bg-cream p-5">
-            <p className="font-serif text-3xl text-ink">{s.value}</p>
-            <p className="mt-1 text-sm text-stone">{s.label}</p>
-          </div>
-        ))}
-      </section>
+      <DashboardKpis
+        month={monthKpis}
+        year={yearKpis}
+        monthLabel={`${MONTH_NAMES[currentMonth]} ${currentYear}`}
+        yearLabel={`Année ${currentYear}`}
+      />
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-ui bg-cream p-6 sm:p-8">
@@ -86,7 +109,7 @@ export default function AdminDashboard() {
               status={hasDatabase ? 'ok' : 'todo'}
               detail={
                 hasDatabase
-                  ? 'Connectée — les modifications peuvent être enregistrées.'
+                  ? 'Connectée — réservations et tarifs sont enregistrés.'
                   : 'Requise pour gérer réservations, tarifs et contenu.'
               }
             />
@@ -123,7 +146,8 @@ export default function AdminDashboard() {
         <div className="rounded-ui bg-cream p-6 sm:p-8">
           <h2 className="font-serif text-2xl text-ink">Tarifs de la saison</h2>
           <p className="mt-1 text-sm text-stone">
-            Ouvert {OPEN_SEASON_LABEL}. Les autres mois, la villa est fermée.
+            Ouvert {openSeasonLabel(pricing)}, à partir de{' '}
+            {formatEuro(priceFrom(pricing))} la nuit.
           </p>
           <dl className="mt-4">
             {openMonths.map((m) => (
@@ -131,9 +155,9 @@ export default function AdminDashboard() {
                 key={m}
                 className="flex items-baseline justify-between border-b border-ink/10 py-2.5 last:border-0"
               >
-                <dt className="text-sm text-ink">{MONTHS[m]}</dt>
+                <dt className="text-sm text-ink">{MONTH_NAMES[m]}</dt>
                 <dd className="font-serif text-lg text-terracotta">
-                  {formatEuro(NIGHTLY_RATES[m])}
+                  {formatEuro(pricing.nightlyRates[m])}
                   <span className="ml-1 text-xs text-stone">/ nuit</span>
                 </dd>
               </div>
