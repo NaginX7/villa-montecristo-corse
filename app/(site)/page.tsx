@@ -17,6 +17,12 @@ import { openSeasonLabel, priceFrom } from '@/lib/pricing';
 // 96 secondes. Un prix affiché devant être exact, la lecture directe l'emporte
 // sur l'économie d'une requête base. Le surcoût mesuré est d'une trentaine de
 // millisecondes, le reste de la page étant du contenu figé.
+// Déclaré explicitement : sans cela, Next tente un pré-rendu au build, que la
+// lecture Neon en `no-store` fait échouer. Le résultat était correct — Next en
+// déduisait le rendu dynamique — mais la trace d'erreur polluait les logs de
+// build et aurait pu masquer une vraie panne de base de données.
+export const dynamic = 'force-dynamic';
+
 export default async function HomePage() {
   const pricing = await getPricingConfig();
 
