@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { getArticleBySlug } from '@/lib/db/articles';
 import { getPricingConfig } from '@/lib/db/settings';
 import { priceFrom } from '@/lib/pricing';
+import { stripRichText } from '@/lib/richtext';
+import type { Block } from '@/lib/blog';
 import { ArticleTemplate } from '@/components/blog/ArticleTemplate';
 import { Footer } from '@/components/Footer';
 
@@ -53,11 +55,32 @@ export default async function ArticlePage({
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: article.title,
-    description: article.excerpt,
+    description: article.metaDescription.trim() || article.excerpt,
     datePublished: article.publishedAt ?? article.createdAt,
     dateModified: article.updatedAt,
     author: { '@type': 'Organization', name: 'Villa Monte-Cristo' },
   };
+
+  // Données structurées FAQ : Google peut les afficher en résultat enrichi.
+  // Les réponses sont en texte brut (les marqueurs de mise en forme y sont
+  // interdits) et une question sans réponse n'est pas soumise.
+  const faqEntries = article.blocks
+    .filter((b): b is Extract<Block, { type: 'faq' }> => b.type === 'faq')
+    .flatMap((b) => b.items)
+    .filter((i) => i.q.trim() && i.a.trim());
+
+  const faqLd =
+    faqEntries.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqEntries.map((i) => ({
+            '@type': 'Question',
+            name: i.q.trim(),
+            acceptedAnswer: { '@type': 'Answer', text: stripRichText(i.a).trim() },
+          })),
+        }
+      : null;
 
   return (
     <main>
@@ -66,6 +89,13 @@ export default async function ArticlePage({
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      {!isDraft && faqLd && (
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
         />
       )}
       {isDraft && (

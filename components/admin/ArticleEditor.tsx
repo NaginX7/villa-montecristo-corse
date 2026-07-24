@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   BLOCK_LABELS,
   emptyBlock,
@@ -10,10 +10,79 @@ import {
   readingMinutes,
   type Article,
   type Block,
+  type FaqItem,
 } from '@/lib/blog';
 import { ImageUpload } from './ImageUpload';
 
-const BLOCK_TYPES: Block['type'][] = ['heading', 'p', 'list', 'image'];
+const BLOCK_TYPES: Block['type'][] = ['heading', 'p', 'list', 'faq', 'image'];
+
+/** Champ de texte avec barre d'outils gras / italique / souligné. La mise en
+ *  forme est stockée en marqueurs (`**`, `*`, `__`) : rien de visuel ici, mais
+ *  la sélection est entourée des bons marqueurs. */
+function RichTextArea({
+  value,
+  onChange,
+  placeholder,
+  rows = 4,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  rows?: number;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  const wrap = (marker: string) => {
+    const ta = ref.current;
+    if (!ta) return;
+    const s = ta.selectionStart;
+    const e = ta.selectionEnd;
+    const sel = value.slice(s, e);
+    const next = value.slice(0, s) + marker + sel + marker + value.slice(e);
+    onChange(next);
+    // Replace la sélection à l'intérieur des marqueurs après le rendu.
+    requestAnimationFrame(() => {
+      ta.focus();
+      ta.setSelectionRange(s + marker.length, e + marker.length);
+    });
+  };
+
+  const tools: { label: string; marker: string; className: string; title: string }[] = [
+    { label: 'B', marker: '**', className: 'font-bold', title: 'Gras' },
+    { label: 'I', marker: '*', className: 'italic', title: 'Italique' },
+    { label: 'S', marker: '__', className: 'underline', title: 'Souligné' },
+  ];
+
+  return (
+    <div>
+      <div className="mb-1.5 flex gap-1">
+        {tools.map((t) => (
+          <button
+            key={t.marker}
+            type="button"
+            title={t.title}
+            onClick={() => wrap(t.marker)}
+            className={`h-7 w-7 rounded-ui border border-ink/15 text-sm text-ink-mid transition-colors hover:border-terracotta hover:text-terracotta ${t.className}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <textarea
+        ref={ref}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          e.target.style.height = 'auto';
+          e.target.style.height = `${e.target.scrollHeight}px`;
+        }}
+        rows={rows}
+        placeholder={placeholder}
+        className="w-full resize-none rounded-ui border border-ink/15 bg-cream px-4 py-3 text-ink outline-none transition-colors placeholder:text-stone/60 focus:border-terracotta"
+      />
+    </div>
+  );
+}
 
 /** Zone de saisie qui grandit avec le texte : on voit tout son bloc sans
  *  avoir à faire défiler un petit cadre. */
@@ -331,7 +400,10 @@ export function ArticleEditor({ article }: { article: Article }) {
           </p>
         </div>
         <p className="mt-1 text-sm text-stone">
-          Les blocs « Titre » composent automatiquement le sommaire de l’article.
+          Les blocs « Titre » composent automatiquement le sommaire. Dans un texte,
+          sélectionnez un mot puis <strong className="font-semibold">B</strong> /{' '}
+          <em className="italic">I</em> / <u>S</u> pour le mettre en gras, italique ou
+          souligné. La FAQ apparaît en résultat enrichi sur Google.
         </p>
 
         <div className="mt-6 space-y-4">
@@ -382,7 +454,7 @@ export function ArticleEditor({ article }: { article: Article }) {
               )}
 
               {block.type === 'p' && (
-                <AutoTextarea
+                <RichTextArea
                   value={block.text}
                   onChange={(text) => patch(i, { type: 'p', text })}
                   rows={4}
@@ -422,6 +494,72 @@ export function ArticleEditor({ article }: { article: Article }) {
                     className="field-input"
                     placeholder="Légende affichée sous l’image (facultatif)"
                   />
+                </div>
+              )}
+
+              {block.type === 'faq' && (
+                <div className="space-y-4">
+                  {block.items.map((item, qi) => (
+                    <div
+                      key={qi}
+                      className="rounded-ui border border-ink/10 bg-cream p-4"
+                    >
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="text-xs font-medium uppercase tracking-[0.1em] text-stone">
+                          Question {qi + 1}
+                        </span>
+                        {block.items.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              patch(i, {
+                                type: 'faq',
+                                items: block.items.filter((_, k) => k !== qi),
+                              })
+                            }
+                            aria-label="Supprimer la question"
+                            className="rounded-ui px-2 py-1 text-terracotta-dark transition-colors hover:bg-terracotta/10"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        value={item.q}
+                        onChange={(e) => {
+                          const items = [...block.items];
+                          items[qi] = { ...items[qi], q: e.target.value };
+                          patch(i, { type: 'faq', items });
+                        }}
+                        className="field-input"
+                        placeholder="La question, telle qu’un voyageur la poserait"
+                      />
+                      <div className="mt-2">
+                        <RichTextArea
+                          value={item.a}
+                          onChange={(a) => {
+                            const items = [...block.items];
+                            items[qi] = { ...items[qi], a };
+                            patch(i, { type: 'faq', items });
+                          }}
+                          rows={3}
+                          placeholder="La réponse…"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      patch(i, {
+                        type: 'faq',
+                        items: [...block.items, { q: '', a: '' } as FaqItem],
+                      })
+                    }
+                    className="rounded-ui border border-ink/15 px-4 py-2 text-xs uppercase tracking-[0.1em] text-ink-mid transition-colors hover:border-terracotta hover:text-terracotta"
+                  >
+                    + Ajouter une question
+                  </button>
                 </div>
               )}
             </div>

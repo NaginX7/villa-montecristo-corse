@@ -4,18 +4,26 @@
 // backoffice. La table des matières se dérive des blocs `heading`, si bien
 // qu'elle ne peut pas se désynchroniser du contenu réellement publié.
 
+export type FaqItem = { q: string; a: string };
+
 export type Block =
   | { type: 'heading'; text: string }
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[] }
-  | { type: 'image'; src: string | null; alt: string; caption?: string };
+  | { type: 'image'; src: string | null; alt: string; caption?: string }
+  | { type: 'faq'; items: FaqItem[] };
 
 export const BLOCK_LABELS: Record<Block['type'], string> = {
   heading: 'Titre',
   p: 'Texte',
   image: 'Image',
   list: 'Liste à puces',
+  faq: 'FAQ',
 };
+
+/** Ancre et titre du bloc FAQ dans la table des matières. */
+export const FAQ_ANCHOR = 'questions-frequentes';
+export const FAQ_TITLE = 'Questions fréquentes';
 
 export type ArticleStatus = 'draft' | 'published';
 
@@ -46,6 +54,8 @@ export function emptyBlock(type: Block['type']): Block {
       return { type: 'list', items: [''] };
     case 'image':
       return { type: 'image', src: null, alt: '', caption: '' };
+    case 'faq':
+      return { type: 'faq', items: [{ q: '', a: '' }] };
   }
 }
 
@@ -74,17 +84,25 @@ export function buildToc(blocks: Block[]): { toc: TocEntry[]; anchors: string[] 
   const anchors: string[] = [];
   const toc: TocEntry[] = [];
 
-  blocks.forEach((block, index) => {
-    if (block.type !== 'heading' || !block.text.trim()) {
-      anchors.push('');
-      return;
-    }
-    const base = slugifyHeading(block.text);
+  const register = (base: string, text: string, index: number) => {
     const count = (seen.get(base) ?? 0) + 1;
     seen.set(base, count);
     const id = count === 1 ? base : `${base}-${count}`;
     anchors.push(id);
-    toc.push({ id, text: block.text, index });
+    toc.push({ id, text, index });
+  };
+
+  blocks.forEach((block, index) => {
+    // La FAQ figure au sommaire comme une section à part entière.
+    if (block.type === 'faq' && block.items.some((i) => i.q.trim())) {
+      register(FAQ_ANCHOR, FAQ_TITLE, index);
+      return;
+    }
+    if (block.type !== 'heading' || !block.text.trim()) {
+      anchors.push('');
+      return;
+    }
+    register(slugifyHeading(block.text), block.text, index);
   });
 
   return { toc, anchors };
@@ -97,6 +115,7 @@ export function readingMinutes(blocks: Block[]): number {
     .flatMap((b) => {
       if (b.type === 'list') return b.items;
       if (b.type === 'image') return [b.caption ?? ''];
+      if (b.type === 'faq') return b.items.flatMap((i) => [i.q, i.a]);
       return [b.text];
     })
     .join(' ')
@@ -142,6 +161,20 @@ export function sanitizeBlocks(input: unknown): Block[] {
       // Une image sans source reste un emplacement à remplir : on la garde,
       // elle matérialise l'intention dans la mise en page.
       out.push({ type: 'image', src, alt, ...(caption ? { caption } : {}) });
+    } else if (b.type === 'faq') {
+      const items = Array.isArray(b.items)
+        ? b.items
+            .map((i) => {
+              const o = (i ?? {}) as Record<string, unknown>;
+              return {
+                q: typeof o.q === 'string' ? o.q.trim() : '',
+                a: typeof o.a === 'string' ? o.a.trim() : '',
+              };
+            })
+            // Une question sans intitulé n'a pas de sens : on l'écarte.
+            .filter((i) => i.q.length > 0)
+        : [];
+      if (items.length) out.push({ type: 'faq', items });
     }
   }
 

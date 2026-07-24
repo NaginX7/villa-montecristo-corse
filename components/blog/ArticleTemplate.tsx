@@ -3,9 +3,12 @@ import {
   buildToc,
   formatArticleDate,
   readingMinutes,
+  FAQ_ANCHOR,
+  FAQ_TITLE,
   type Article,
   type Block,
 } from '@/lib/blog';
+import { renderRichText } from '@/lib/richtext';
 import { ImageSlot } from './ImageSlot';
 import { BookingAside } from './BookingAside';
 
@@ -22,7 +25,11 @@ function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
       );
 
     case 'p':
-      return <p className="mt-5 leading-[1.75] text-ink-mid">{block.text}</p>;
+      return (
+        <p className="mt-5 leading-[1.75] text-ink-mid">
+          {renderRichText(block.text)}
+        </p>
+      );
 
     case 'list':
       return (
@@ -30,7 +37,7 @@ function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
           {block.items.map((item, i) => (
             <li key={i} className="flex gap-3 leading-[1.75] text-ink-mid">
               <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" />
-              {item}
+              {renderRichText(item)}
             </li>
           ))}
         </ul>
@@ -45,6 +52,35 @@ function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
           )}
         </figure>
       );
+
+    case 'faq': {
+      const items = block.items.filter((i) => i.q.trim());
+      if (items.length === 0) return null;
+      return (
+        <section id={anchor || FAQ_ANCHOR} className="mt-14 scroll-mt-28">
+          <h2 className="font-serif text-3xl leading-tight text-ink sm:text-4xl">
+            {FAQ_TITLE}
+          </h2>
+          <div className="mt-6 divide-y divide-ink/10 border-t border-ink/10">
+            {items.map((item, i) => (
+              <details key={i} className="group py-4">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 font-medium text-ink marker:content-['']">
+                  {item.q}
+                  <span className="text-terracotta transition-transform group-open:rotate-45" aria-hidden>
+                    +
+                  </span>
+                </summary>
+                {item.a.trim() && (
+                  <p className="mt-3 leading-[1.75] text-ink-mid">
+                    {renderRichText(item.a)}
+                  </p>
+                )}
+              </details>
+            ))}
+          </div>
+        </section>
+      );
+    }
   }
 }
 
