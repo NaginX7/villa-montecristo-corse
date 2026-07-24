@@ -24,8 +24,10 @@ export type Article = {
   slug: string;
   title: string;
   excerpt: string;
+  /** Meta description SEO. Vide = on retombe sur l'accroche. */
+  metaDescription: string;
   category: string;
-  cover: { src: string | null; alt: string };
+  cover: { src: string | null; alt: string; caption: string };
   status: ArticleStatus;
   publishedAt: string | null; // ISO
   createdAt: string; // ISO

@@ -106,9 +106,13 @@ export const articles = pgTable(
     slug: varchar('slug', { length: 160 }).notNull().unique(),
     title: text('title').notNull(),
     excerpt: text('excerpt').notNull().default(''),
+    // Meta description SEO. Distincte de l'accroche : vide, on retombe sur
+    // l'accroche à l'affichage.
+    metaDescription: text('meta_description').notNull().default(''),
     category: varchar('category', { length: 80 }).notNull().default('Guide'),
     coverSrc: text('cover_src'),
     coverAlt: text('cover_alt').notNull().default(''),
+    coverCaption: text('cover_caption').notNull().default(''),
     status: varchar('status', { length: 16 }).notNull().default('draft'),
     /** Renseignée au premier passage en « publié », puis conservée. */
     publishedAt: timestamp('published_at', { withTimezone: true }),

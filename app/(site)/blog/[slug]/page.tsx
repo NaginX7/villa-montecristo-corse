@@ -17,13 +17,16 @@ export async function generateMetadata({
   const article = await getArticleBySlug(params.slug);
   if (!article) return {};
 
+  // La meta description prime ; vide, on retombe sur l'accroche.
+  const description = article.metaDescription.trim() || article.excerpt;
+
   return {
     title: `${article.title} | Villa Monte-Cristo`,
-    description: article.excerpt,
+    description,
     alternates: { canonical: `/blog/${article.slug}` },
     openGraph: {
       title: article.title,
-      description: article.excerpt,
+      description,
       type: 'article',
       ...(article.publishedAt ? { publishedTime: article.publishedAt } : {}),
       ...(article.cover.src ? { images: [article.cover.src] } : {}),

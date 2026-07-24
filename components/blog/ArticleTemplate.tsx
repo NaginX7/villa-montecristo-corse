@@ -82,7 +82,7 @@ export function ArticleTemplate({
         )}
       </header>
 
-      <div className="mx-auto mt-10 max-w-container px-5 sm:px-8">
+      <figure className="mx-auto mt-10 max-w-container px-5 sm:px-8">
         <ImageSlot
           src={article.cover.src}
           alt={article.cover.alt || article.title}
@@ -90,7 +90,12 @@ export function ArticleTemplate({
           priority
           sizes="100vw"
         />
-      </div>
+        {article.cover.caption && (
+          <figcaption className="mt-3 text-sm text-stone sm:text-center">
+            {article.cover.caption}
+          </figcaption>
+        )}
+      </figure>
 
       {/* Corps : article à gauche, encart de réservation collant à droite */}
       <div className="mx-auto mt-14 grid max-w-container grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">

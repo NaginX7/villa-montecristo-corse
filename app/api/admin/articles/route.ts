@@ -85,9 +85,11 @@ export async function PUT(request: Request) {
       title,
       slug: String(body.slug ?? '').trim(),
       excerpt: String(body.excerpt ?? ''),
+      metaDescription: String(body.metaDescription ?? ''),
       category: String(body.category ?? ''),
       coverSrc: body.coverSrc ? String(body.coverSrc) : null,
       coverAlt: String(body.coverAlt ?? ''),
+      coverCaption: String(body.coverCaption ?? ''),
       status,
       blocks: sanitizeBlocks(body.blocks),
     });

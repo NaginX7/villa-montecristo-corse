@@ -17,8 +17,9 @@ function toArticle(row: typeof table.$inferSelect): Article {
     slug: row.slug,
     title: row.title,
     excerpt: row.excerpt,
+    metaDescription: row.metaDescription,
     category: row.category,
-    cover: { src: row.coverSrc, alt: row.coverAlt },
+    cover: { src: row.coverSrc, alt: row.coverAlt, caption: row.coverCaption },
     status: (row.status as ArticleStatus) ?? 'draft',
     publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
@@ -91,9 +92,11 @@ export type ArticleUpdate = {
   title: string;
   slug: string;
   excerpt: string;
+  metaDescription: string;
   category: string;
   coverSrc: string | null;
   coverAlt: string;
+  coverCaption: string;
   status: ArticleStatus;
   blocks: Block[];
 };
@@ -119,9 +122,11 @@ export async function updateArticle(
       title: input.title.trim() || 'Sans titre',
       slug: await uniqueSlug(input.slug || input.title, id),
       excerpt: input.excerpt.trim(),
+      metaDescription: input.metaDescription.trim(),
       category: input.category.trim() || 'Guide',
       coverSrc: input.coverSrc?.trim() || null,
       coverAlt: input.coverAlt.trim(),
+      coverCaption: input.coverCaption.trim(),
       status: input.status,
       publishedAt,
       blocks: sanitizeBlocks(input.blocks),

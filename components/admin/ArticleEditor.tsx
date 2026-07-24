@@ -11,6 +11,7 @@ import {
   type Article,
   type Block,
 } from '@/lib/blog';
+import { ImageUpload } from './ImageUpload';
 
 const BLOCK_TYPES: Block['type'][] = ['heading', 'p', 'list', 'image'];
 
@@ -50,9 +51,11 @@ export function ArticleEditor({ article }: { article: Article }) {
   const [title, setTitle] = useState(article.title);
   const [slug, setSlug] = useState(article.slug);
   const [excerpt, setExcerpt] = useState(article.excerpt);
+  const [metaDescription, setMetaDescription] = useState(article.metaDescription);
   const [category, setCategory] = useState(article.category);
-  const [coverSrc, setCoverSrc] = useState(article.cover.src ?? '');
+  const [coverSrc, setCoverSrc] = useState<string | null>(article.cover.src);
   const [coverAlt, setCoverAlt] = useState(article.cover.alt);
+  const [coverCaption, setCoverCaption] = useState(article.cover.caption);
   const [status, setStatus] = useState(article.status);
   const [blocks, setBlocks] = useState<Block[]>(article.blocks);
 
@@ -89,9 +92,11 @@ export function ArticleEditor({ article }: { article: Article }) {
           title,
           slug,
           excerpt,
+          metaDescription,
           category,
           coverSrc,
           coverAlt,
+          coverCaption,
           status: finalStatus,
           blocks,
         }),
@@ -256,29 +261,42 @@ export function ArticleEditor({ article }: { article: Article }) {
               value={excerpt}
               onChange={setExcerpt}
               rows={2}
-              placeholder="Résumé affiché en tête d’article, sur la liste du blog et dans Google."
+              placeholder="Résumé affiché en tête d’article et sur la liste du blog."
             />
           </div>
 
-          <div>
-            <label className="field-label" htmlFor="a-cover">
-              Image de couverture
+          <div className="sm:col-span-2">
+            <label className="field-label" htmlFor="a-meta">
+              Meta description (SEO)
             </label>
-            <input
-              id="a-cover"
-              value={coverSrc}
-              onChange={(e) => setCoverSrc(e.target.value)}
-              className="field-input font-mono text-sm"
-              placeholder="/images/piscine-villa-exterieur.jpg"
+            <AutoTextarea
+              value={metaDescription}
+              onChange={setMetaDescription}
+              rows={2}
+              placeholder="Texte affiché sous le titre dans les résultats Google. Idéalement 150 à 160 caractères."
             />
             <p className="mt-1.5 text-xs text-stone">
-              Laissez vide pour garder un emplacement à remplir.
+              {metaDescription.trim().length > 0 ? (
+                <>
+                  {metaDescription.trim().length} caractère
+                  {metaDescription.trim().length > 1 ? 's' : ''}
+                  {metaDescription.trim().length > 160 &&
+                    ' — Google tronquera au-delà de ~160.'}
+                </>
+              ) : (
+                'Vide, Google utilisera l’accroche ci-dessus.'
+              )}
             </p>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="field-label">Image de couverture</label>
+            <ImageUpload value={coverSrc} onChange={setCoverSrc} ratio="aspect-[21/9]" />
           </div>
 
           <div>
             <label className="field-label" htmlFor="a-coveralt">
-              Description de l’image
+              Description de l’image (SEO)
             </label>
             <input
               id="a-coveralt"
@@ -286,6 +304,19 @@ export function ArticleEditor({ article }: { article: Article }) {
               onChange={(e) => setCoverAlt(e.target.value)}
               className="field-input"
               placeholder="Ce que montre la photo"
+            />
+          </div>
+
+          <div>
+            <label className="field-label" htmlFor="a-covercap">
+              Légende de la couverture
+            </label>
+            <input
+              id="a-covercap"
+              value={coverCaption}
+              onChange={(e) => setCoverCaption(e.target.value)}
+              className="field-input"
+              placeholder="Affichée sous l’image (facultatif)"
             />
           </div>
         </div>
@@ -375,13 +406,9 @@ export function ArticleEditor({ article }: { article: Article }) {
 
               {block.type === 'image' && (
                 <div className="space-y-3">
-                  <input
-                    value={block.src ?? ''}
-                    onChange={(e) =>
-                      patch(i, { ...block, src: e.target.value || null })
-                    }
-                    className="field-input font-mono text-sm"
-                    placeholder="/images/salon-cheminee.jpg — vide = emplacement à remplir"
+                  <ImageUpload
+                    value={block.src}
+                    onChange={(src) => patch(i, { ...block, src })}
                   />
                   <input
                     value={block.alt}
