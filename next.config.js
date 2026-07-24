@@ -18,21 +18,24 @@ const nextConfig = {
     ],
   },
   async headers() {
-    const rules = [];
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
 
+    // Le backoffice et les routes d'API ne sont JAMAIS indexables, quel que
+    // soit l'état de l'interrupteur d'indexation. C'est la couche la plus
+    // fiable : un en-tête HTTP s'applique aussi aux réponses non-HTML (JSON,
+    // redirections), là où une balise <meta> n'existerait pas.
+    const rules = [
+      { source: '/admin', headers: noindex },
+      { source: '/admin/:path*', headers: noindex },
+      { source: '/api/:path*', headers: noindex },
+    ];
+
+    // Tant que le site est en chantier, on étend le noindex à TOUT le reste.
+    // Une fois NEXT_PUBLIC_ALLOW_INDEXING=true, seules les règles ci-dessus
+    // subsistent : le public devient indexable, l'admin reste protégé.
     if (!allowIndexing) {
-      // En-tête envoyé sur TOUTES les réponses (pages, images, PDF...) :
-      // c'est le filet de sécurité le plus fiable contre l'indexation.
-      rules.push({
-        source: '/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
-      });
+      rules.push({ source: '/:path*', headers: noindex });
     }
-
-    // Aucun en-tête de cache sur '/' : la page lit les tarifs en base, Next.js
-    // la rend donc à la demande et impose alors `private, no-cache`, qui écrase
-    // toute valeur définie ici. Déclarer un s-maxage donnerait l'illusion d'une
-    // mise en cache qui n'a pas lieu.
 
     return rules;
   },
