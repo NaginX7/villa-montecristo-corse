@@ -25,14 +25,15 @@ export function BookingAside({ priceFrom }: { priceFrom: number }) {
         <ImageSlot
           src={villaData.images.hero[0].src}
           alt={villaData.images.hero[0].alt}
-          ratio="aspect-[4/3]"
+          // Hauteur réduite de 40 % par rapport à un 4/3 (0,75 → 0,45 de la
+          // largeur) pour que l'encart tienne dans la hauteur de l'écran.
+          ratio="aspect-[20/9]"
           sizes="(max-width: 1024px) 100vw, 24rem"
           className="rounded-none"
         />
 
         <div className="p-6">
-          <p className="eyebrow text-gold">Réservation directe</p>
-          <h2 className="mt-3 font-serif text-2xl leading-tight">
+          <h2 className="font-serif text-2xl leading-tight">
             Et si vous passiez vos vacances ici&nbsp;?
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-cream/75">
