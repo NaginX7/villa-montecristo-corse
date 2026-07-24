@@ -9,12 +9,18 @@ import { ImageSlot } from './ImageSlot';
  *
  *  Il colle au défilement sur grand écran (`sticky`), et repasse simplement
  *  sous l'article en dessous de 1024 px, où une colonne latérale n'aurait pas
- *  la place d'exister. */
+ *  la place d'exister.
+ *
+ *  `self-start` est indispensable : sans lui, l'aside — enfant direct de la
+ *  grille — est étiré sur toute la hauteur de la ligne (`align-self: stretch`
+ *  par défaut). Aussi haut que l'article, il n'aurait aucune marge pour coller
+ *  et défilerait avec le contenu. Limité à sa hauteur propre, il peut suivre
+ *  la lecture. */
 export function BookingAside({ priceFrom }: { priceFrom: number }) {
   const { openBooking } = useBooking();
 
   return (
-    <aside className="lg:sticky lg:top-28">
+    <aside className="lg:sticky lg:top-28 lg:self-start">
       <div className="overflow-hidden rounded-ui bg-maquis text-cream">
         <ImageSlot
           src={villaData.images.hero[0].src}
