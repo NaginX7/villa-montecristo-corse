@@ -1,7 +1,6 @@
 import { villaData } from '@/lib/content';
 import { BookingProvider } from '@/components/BookingContext';
 import { Nav } from '@/components/Nav';
-import { StickyCtaButton } from '@/components/StickyCtaButton';
 import { BookingModal } from '@/components/BookingModal';
 
 const siteUrl =
@@ -62,7 +61,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       />
       <Nav />
       {children}
-      <StickyCtaButton />
+      {/* Le bouton flottant « Réserver » n'est monté que sur la page d'accueil
+          (voir app/(site)/page.tsx). Sur un article, l'encart sticky joue déjà
+          ce rôle : deux appels à l'action superposés feraient doublon. */}
       <BookingModal />
     </BookingProvider>
   );

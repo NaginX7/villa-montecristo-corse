@@ -7,6 +7,7 @@ import { Host } from '@/components/Host';
 import { Reviews } from '@/components/Reviews';
 import { LocationMap } from '@/components/LocationMap';
 import { Footer } from '@/components/Footer';
+import { StickyCtaButton } from '@/components/StickyCtaButton';
 import { getPricingConfig } from '@/lib/db/settings';
 import { openSeasonLabel, priceFrom } from '@/lib/pricing';
 
@@ -37,6 +38,9 @@ export default async function HomePage() {
       <Reviews />
       <LocationMap />
       <Footer />
+      {/* Bouton flottant « Réserver » réservé à la page d'accueil. Sur les
+          articles, l'encart sticky remplit déjà ce rôle. */}
+      <StickyCtaButton />
     </main>
   );
 }
