@@ -499,6 +499,20 @@ export function ArticleEditor({ article }: { article: Article }) {
 
               {block.type === 'faq' && (
                 <div className="space-y-4">
+                  <div>
+                    <label className="field-label">Titre de la section</label>
+                    <input
+                      value={block.title}
+                      onChange={(e) =>
+                        patch(i, { ...block, title: e.target.value })
+                      }
+                      className="field-input"
+                      placeholder="Questions fréquentes"
+                    />
+                    <p className="mt-1.5 text-xs text-stone">
+                      Laissé vide, « Questions fréquentes » s’affiche par défaut.
+                    </p>
+                  </div>
                   {block.items.map((item, qi) => (
                     <div
                       key={qi}
@@ -513,7 +527,7 @@ export function ArticleEditor({ article }: { article: Article }) {
                             type="button"
                             onClick={() =>
                               patch(i, {
-                                type: 'faq',
+                                ...block,
                                 items: block.items.filter((_, k) => k !== qi),
                               })
                             }
@@ -529,7 +543,7 @@ export function ArticleEditor({ article }: { article: Article }) {
                         onChange={(e) => {
                           const items = [...block.items];
                           items[qi] = { ...items[qi], q: e.target.value };
-                          patch(i, { type: 'faq', items });
+                          patch(i, { ...block, items });
                         }}
                         className="field-input"
                         placeholder="La question, telle qu’un voyageur la poserait"
@@ -540,7 +554,7 @@ export function ArticleEditor({ article }: { article: Article }) {
                           onChange={(a) => {
                             const items = [...block.items];
                             items[qi] = { ...items[qi], a };
-                            patch(i, { type: 'faq', items });
+                            patch(i, { ...block, items });
                           }}
                           rows={3}
                           placeholder="La réponse…"
@@ -552,7 +566,7 @@ export function ArticleEditor({ article }: { article: Article }) {
                     type="button"
                     onClick={() =>
                       patch(i, {
-                        type: 'faq',
+                        ...block,
                         items: [...block.items, { q: '', a: '' } as FaqItem],
                       })
                     }

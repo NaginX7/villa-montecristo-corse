@@ -11,7 +11,7 @@ export type Block =
   | { type: 'p'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'image'; src: string | null; alt: string; caption?: string }
-  | { type: 'faq'; items: FaqItem[] };
+  | { type: 'faq'; title: string; items: FaqItem[] };
 
 export const BLOCK_LABELS: Record<Block['type'], string> = {
   heading: 'Titre',
@@ -55,7 +55,7 @@ export function emptyBlock(type: Block['type']): Block {
     case 'image':
       return { type: 'image', src: null, alt: '', caption: '' };
     case 'faq':
-      return { type: 'faq', items: [{ q: '', a: '' }] };
+      return { type: 'faq', title: '', items: [{ q: '', a: '' }] };
   }
 }
 
@@ -93,9 +93,11 @@ export function buildToc(blocks: Block[]): { toc: TocEntry[]; anchors: string[] 
   };
 
   blocks.forEach((block, index) => {
-    // La FAQ figure au sommaire comme une section à part entière.
+    // La FAQ figure au sommaire comme une section à part entière, sous son
+    // titre personnalisé (ou le titre par défaut s'il est laissé vide).
     if (block.type === 'faq' && block.items.some((i) => i.q.trim())) {
-      register(FAQ_ANCHOR, FAQ_TITLE, index);
+      const t = block.title.trim() || FAQ_TITLE;
+      register(slugifyHeading(t), t, index);
       return;
     }
     if (block.type !== 'heading' || !block.text.trim()) {
@@ -115,7 +117,7 @@ export function readingMinutes(blocks: Block[]): number {
     .flatMap((b) => {
       if (b.type === 'list') return b.items;
       if (b.type === 'image') return [b.caption ?? ''];
-      if (b.type === 'faq') return b.items.flatMap((i) => [i.q, i.a]);
+      if (b.type === 'faq') return [b.title, ...b.items.flatMap((i) => [i.q, i.a])];
       return [b.text];
     })
     .join(' ')
@@ -174,7 +176,8 @@ export function sanitizeBlocks(input: unknown): Block[] {
             // Une question sans intitulé n'a pas de sens : on l'écarte.
             .filter((i) => i.q.length > 0)
         : [];
-      if (items.length) out.push({ type: 'faq', items });
+      const title = typeof b.title === 'string' ? b.title.trim() : '';
+      if (items.length) out.push({ type: 'faq', title, items });
     }
   }
 

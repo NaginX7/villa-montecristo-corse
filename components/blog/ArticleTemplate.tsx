@@ -59,7 +59,7 @@ function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
       return (
         <section id={anchor || FAQ_ANCHOR} className="mt-14 scroll-mt-28">
           <h2 className="font-serif text-3xl leading-tight text-ink sm:text-4xl">
-            {FAQ_TITLE}
+            {block.title.trim() || FAQ_TITLE}
           </h2>
           <div className="mt-6 divide-y divide-ink/10 border-t border-ink/10">
             {items.map((item, i) => (
@@ -97,51 +97,54 @@ export function ArticleTemplate({
 
   return (
     <article className="bg-cream pb-24 pt-28 sm:pt-32">
-      {/* En-tête : titre puis image de couverture pleine largeur */}
-      <header className="mx-auto max-w-4xl px-5 sm:px-8">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone">
-          <Link href="/blog" className="eyebrow text-terracotta hover:underline">
-            {article.category}
-          </Link>
-          <span aria-hidden>·</span>
-          <time dateTime={dateShown}>{formatArticleDate(dateShown)}</time>
-          <span aria-hidden>·</span>
-          <span>{minutes} min de lecture</span>
-        </div>
-
-        <h1 className="mt-5 font-serif text-4xl leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
-          {article.title}
-        </h1>
-
-        {article.excerpt && (
-          <p className="mt-6 text-lg leading-relaxed text-ink-mid">{article.excerpt}</p>
-        )}
-      </header>
-
-      <figure className="mx-auto mt-10 max-w-container px-5 sm:px-8">
-        <ImageSlot
-          src={article.cover.src}
-          alt={article.cover.alt || article.title}
-          ratio="aspect-[21/9]"
-          priority
-          sizes="100vw"
-        />
-        {article.cover.caption && (
-          <figcaption className="mt-3 text-sm text-stone sm:text-center">
-            {article.cover.caption}
-          </figcaption>
-        )}
-      </figure>
-
-      {/* Corps : article à gauche, encart de réservation collant à droite */}
-      <div className="mx-auto mt-14 grid max-w-container grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+      {/* Tout l'article vit dans la colonne de gauche ; l'encart de réservation
+          occupe la colonne de droite dès le titre. En-tête, accroche et
+          couverture sont donc alignés à gauche, comme le reste du contenu. */}
+      <div className="mx-auto grid max-w-container grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
         <div className="min-w-0">
-          {/* Table des matières dérivée des blocs `heading` : elle ne peut pas
-              se désynchroniser du contenu réellement publié. */}
+          <header>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone">
+              <Link href="/blog" className="eyebrow text-terracotta hover:underline">
+                {article.category}
+              </Link>
+              <span aria-hidden>·</span>
+              <time dateTime={dateShown}>{formatArticleDate(dateShown)}</time>
+              <span aria-hidden>·</span>
+              <span>{minutes} min de lecture</span>
+            </div>
+
+            <h1 className="mt-5 font-serif text-4xl leading-[1.1] text-ink sm:text-5xl">
+              {article.title}
+            </h1>
+
+            {article.excerpt && (
+              <p className="mt-6 text-lg leading-relaxed text-ink-mid">
+                {article.excerpt}
+              </p>
+            )}
+          </header>
+
+          <figure className="mt-8">
+            <ImageSlot
+              src={article.cover.src}
+              alt={article.cover.alt || article.title}
+              ratio="aspect-[16/9]"
+              priority
+              sizes="(max-width: 1024px) 100vw, 54rem"
+            />
+            {article.cover.caption && (
+              <figcaption className="mt-3 text-sm text-stone">
+                {article.cover.caption}
+              </figcaption>
+            )}
+          </figure>
+
+          {/* Table des matières dérivée des titres : elle ne peut pas se
+              désynchroniser du contenu réellement publié. */}
           {toc.length > 0 && (
             <nav
               aria-label="Sommaire de l’article"
-              className="rounded-ui bg-sand p-6 sm:p-8"
+              className="mt-12 rounded-ui bg-sand p-6 sm:p-8"
             >
               <h2 className="eyebrow text-terracotta">Au sommaire</h2>
               <ol className="mt-4 space-y-2.5">
