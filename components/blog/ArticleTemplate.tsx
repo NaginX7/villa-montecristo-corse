@@ -11,6 +11,7 @@ import {
 import { renderRichText } from '@/lib/richtext';
 import { ImageSlot } from './ImageSlot';
 import { BookingAside } from './BookingAside';
+import { FaqAccordion } from './FaqAccordion';
 
 function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
   switch (block.type) {
@@ -61,23 +62,7 @@ function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
           <h2 className="font-serif text-3xl leading-tight text-ink sm:text-4xl">
             {block.title.trim() || FAQ_TITLE}
           </h2>
-          <div className="mt-6 divide-y divide-ink/10 border-t border-ink/10">
-            {items.map((item, i) => (
-              <details key={i} className="group py-4">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 font-medium text-ink marker:content-['']">
-                  {item.q}
-                  <span className="text-terracotta transition-transform group-open:rotate-45" aria-hidden>
-                    +
-                  </span>
-                </summary>
-                {item.a.trim() && (
-                  <p className="mt-3 leading-[1.75] text-ink-mid">
-                    {renderRichText(item.a)}
-                  </p>
-                )}
-              </details>
-            ))}
-          </div>
+          <FaqAccordion items={items} />
         </section>
       );
     }
