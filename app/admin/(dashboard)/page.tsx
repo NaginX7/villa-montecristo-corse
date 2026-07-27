@@ -50,6 +50,14 @@ export default async function AdminDashboard() {
   ].filter(Boolean).length;
   const indexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true';
 
+  // Stockage d'images (Vercel Blob). On distingue trois cas : le bon jeton est
+  // présent, un jeton existe mais sous un nom préfixé (que @vercel/blob ne lit
+  // pas), ou rien du tout.
+  const hasBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  const prefixedBlobKey = Object.keys(process.env).find(
+    (k) => k !== 'BLOB_READ_WRITE_TOKEN' && k.endsWith('BLOB_READ_WRITE_TOKEN')
+  );
+
   // Tarifs réellement en vigueur, et non les valeurs par défaut du code.
   const pricing = await getPricingConfig();
   const openMonths = Object.keys(pricing.nightlyRates)
@@ -129,6 +137,17 @@ export default async function AdminDashboard() {
                 icalFeeds > 0
                   ? `${icalFeeds} plateforme${icalFeeds > 1 ? 's' : ''} synchronisée${icalFeeds > 1 ? 's' : ''}.`
                   : 'Aucun flux iCal renseigné (Airbnb, Abritel, Booking).'
+              }
+            />
+            <StatusRow
+              label="Stockage d’images (Blob)"
+              status={hasBlob ? 'ok' : 'todo'}
+              detail={
+                hasBlob
+                  ? 'Connecté — l’upload d’images fonctionne.'
+                  : prefixedBlobKey
+                    ? `Jeton trouvé sous « ${prefixedBlobKey} » : renommez-le exactement BLOB_READ_WRITE_TOKEN, puis redéployez.`
+                    : 'Aucun jeton Blob. Créez un store et connectez-le au projet.'
               }
             />
             <StatusRow
