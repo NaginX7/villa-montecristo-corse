@@ -131,6 +131,51 @@ export function ArticleEditor({ article }: { article: Article }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const importRef = useRef<HTMLInputElement>(null);
+
+  const importMarkdown = async (file: File) => {
+    setMessage(null);
+    // L'import remplace tout le contenu : on confirme si l'article n'est pas vierge.
+    const hasContent = blocks.length > 0 || excerpt.trim() || coverSrc;
+    if (hasContent && !window.confirm('Remplacer le contenu actuel par le fichier Markdown ?')) {
+      return;
+    }
+    try {
+      const { parseMarkdown } = await import('@/lib/markdown');
+      const parsed = parseMarkdown(await file.text());
+
+      if (parsed.blocks.length === 0 && !parsed.title) {
+        setMessage({ ok: false, text: 'Ce fichier ne contient aucun contenu exploitable.' });
+        return;
+      }
+
+      if (parsed.title) setTitle(parsed.title);
+      if (parsed.excerpt) setExcerpt(parsed.excerpt);
+      if (parsed.metaDescription) setMetaDescription(parsed.metaDescription);
+      if (parsed.category) setCategory(parsed.category);
+      if (parsed.cover) {
+        setCoverSrc(parsed.cover.src);
+        if (parsed.cover.alt) setCoverAlt(parsed.cover.alt);
+        if (parsed.cover.caption) setCoverCaption(parsed.cover.caption);
+      }
+      setBlocks(parsed.blocks);
+
+      const notes: string[] = [`${parsed.blocks.length} blocs générés`];
+      if (parsed.droppedImages > 0) {
+        notes.push(
+          `${parsed.droppedImages} image${parsed.droppedImages > 1 ? 's' : ''} externe${
+            parsed.droppedImages > 1 ? 's' : ''
+          } à réimporter`
+        );
+      }
+      setMessage({
+        ok: true,
+        text: `Markdown importé (${notes.join(', ')}). Relisez, puis enregistrez.`,
+      });
+    } catch {
+      setMessage({ ok: false, text: 'Lecture du fichier impossible.' });
+    }
+  };
 
   const patch = (i: number, next: Block) =>
     setBlocks((bs) => bs.map((b, k) => (k === i ? next : b)));
@@ -217,6 +262,34 @@ export function ArticleEditor({ article }: { article: Article }) {
 
   return (
     <div className="space-y-8">
+      {/* Import Markdown : génère tout l'article à partir d'un fichier .md. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-ui border border-dashed border-terracotta/40 bg-terracotta/5 px-5 py-4">
+        <div>
+          <p className="text-sm font-medium text-ink">Importer un fichier Markdown</p>
+          <p className="mt-0.5 text-xs text-stone">
+            Génère titre, sections, listes et images d’un coup. Remplace le contenu actuel.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => importRef.current?.click()}
+          className="btn-primary whitespace-nowrap px-6 py-2.5 text-xs"
+        >
+          Choisir un .md
+        </button>
+        <input
+          ref={importRef}
+          type="file"
+          accept=".md,.markdown,.mdown,text/markdown,text/plain"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) importMarkdown(f);
+            e.target.value = '';
+          }}
+        />
+      </div>
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link
