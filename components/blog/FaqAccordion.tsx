@@ -34,7 +34,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
                 type="button"
                 onClick={() => toggle(i)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 py-4 text-left font-medium text-ink transition-colors hover:text-terracotta"
+                className="flex w-full items-center justify-between gap-4 py-4 text-left font-medium text-ink transition-colors hover:text-terracotta lg:text-xl"
               >
                 {item.q}
                 <span
