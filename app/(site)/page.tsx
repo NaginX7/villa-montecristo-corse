@@ -6,10 +6,12 @@ import { DirectAdvantage } from '@/components/DirectAdvantage';
 import { Host } from '@/components/Host';
 import { Reviews } from '@/components/Reviews';
 import { LocationMap } from '@/components/LocationMap';
+import { HomeFaq } from '@/components/HomeFaq';
 import { Footer } from '@/components/Footer';
 import { StickyCtaButton } from '@/components/StickyCtaButton';
 import { getPricingConfig } from '@/lib/db/settings';
 import { openSeasonLabel, priceFrom } from '@/lib/pricing';
+import { homeFaqJsonLd } from '@/lib/home-faq';
 
 // Rendue à la demande, pour lire les tarifs en vigueur.
 //
@@ -37,10 +39,18 @@ export default async function HomePage() {
       <Host />
       <Reviews />
       <LocationMap />
+      <HomeFaq />
       <Footer />
       {/* Bouton flottant « Réserver » réservé à la page d'accueil. Sur les
           articles, l'encart sticky remplit déjà ce rôle. */}
       <StickyCtaButton />
+
+      {/* Données structurées FAQPage : rendues côté serveur, générées depuis la
+          même source que l'affichage (le texte doit correspondre). */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFaqJsonLd()) }}
+      />
     </main>
   );
 }
