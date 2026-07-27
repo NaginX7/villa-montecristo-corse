@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { villaData } from '@/lib/content';
 import { HOME_FAQ } from '@/lib/home-faq';
 import { Reveal } from './Reveal';
+import { ContactModal } from './ContactModal';
 
 /** FAQ de la page d'accueil.
  *
@@ -16,6 +16,7 @@ import { Reveal } from './Reveal';
  *  pour que le texte structuré corresponde exactement à ce qui est visible. */
 export function HomeFaq() {
   const [open, setOpen] = useState<Set<number>>(() => new Set());
+  const [contactOpen, setContactOpen] = useState(false);
 
   const toggle = (i: number) =>
     setOpen((prev) => {
@@ -97,12 +98,18 @@ export function HomeFaq() {
                 Nous répondons personnellement, en général sous quelques heures.
               </p>
             </div>
-            <a href={`tel:${villaData.phoneHref}`} className="btn-primary whitespace-nowrap">
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
+              className="btn-primary whitespace-nowrap"
+            >
               Nous contacter
-            </a>
+            </button>
           </div>
         </Reveal>
       </div>
+
+      <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
     </section>
   );
 }

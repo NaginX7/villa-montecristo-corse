@@ -12,6 +12,7 @@ const LINKS = [
   { label: 'Hôtes', href: '#hosts' },
   { label: 'Avis', href: '#reviews' },
   { label: 'Localisation', href: '#location' },
+  { label: 'FAQ', href: '#faq' },
 ];
 
 export function Nav() {
