@@ -73,6 +73,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ url: blob.url });
   } catch (err) {
     console.error('[upload] echec Blob', err);
-    return NextResponse.json({ error: 'Envoi impossible.' }, { status: 500 });
+    // Route réservée à l'admin : on remonte le motif exact pour diagnostiquer.
+    // Un jeton révoqué ou invalide se traduit ici par une erreur d'accès Blob.
+    const detail = err instanceof Error ? err.message : String(err);
+    return NextResponse.json(
+      { error: `Envoi impossible : ${detail}` },
+      { status: 500 }
+    );
   }
 }
