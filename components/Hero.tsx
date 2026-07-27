@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { villaData } from '@/lib/content';
 import { formatEuro } from '@/lib/pricing';
 import { BookingBar } from './BookingBar';
+import { HeroPhotos } from './HeroPhotos';
 
 const fade = {
   hidden: { opacity: 0, y: 24 },
@@ -30,14 +31,16 @@ export function Hero({
     `Ouvert ${seasonLabel}`,
   ];
 
-  const [photoMain, photoTop, photoBottom] = villaData.images.hero;
+  // Photo de fond (en overlay ténu) de la colonne gauche : figée, elle sert de
+  // toile de fond au texte. La rotation ne concerne que la colonne droite.
+  const overlayPhoto = villaData.images.hero[2];
 
   return (
     <section id="top" className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
       {/* Colonne gauche — fond maquis + mer en overlay */}
       <div className="relative flex items-center overflow-hidden bg-maquis px-6 pb-16 pt-28 sm:px-12 lg:pt-24">
         <Image
-          src={photoBottom.src}
+          src={overlayPhoto.src}
           alt=""
           aria-hidden
           fill
@@ -107,39 +110,9 @@ export function Hero({
         </div>
       </div>
 
-      {/* Colonne droite — grille de 3 photos + barre de réservation */}
+      {/* Colonne droite — 3 photos en rotation + barre de réservation */}
       <div className="flex flex-col gap-3 bg-sand p-3 sm:p-5 lg:pt-24">
-        <div className="grid flex-1 grid-cols-2 grid-rows-2 gap-3">
-          <div className="group relative col-span-2 row-span-1 min-h-[200px] overflow-hidden rounded-ui">
-            <Image
-              src={photoMain.src}
-              alt={photoMain.alt}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-            />
-          </div>
-          <div className="group relative min-h-[160px] overflow-hidden rounded-ui">
-            <Image
-              src={photoTop.src}
-              alt={photoTop.alt}
-              fill
-              sizes="(max-width: 1024px) 50vw, 25vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-            />
-          </div>
-          <div className="group relative min-h-[160px] overflow-hidden rounded-ui">
-            <Image
-              src={photoBottom.src}
-              alt={photoBottom.alt}
-              fill
-              sizes="(max-width: 1024px) 50vw, 25vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-            />
-          </div>
-        </div>
-
+        <HeroPhotos />
         <BookingBar />
       </div>
     </section>
