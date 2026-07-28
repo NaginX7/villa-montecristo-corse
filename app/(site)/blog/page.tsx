@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { formatArticleDate, readingMinutes, truncateWords } from '@/lib/blog';
 import { listPublishedArticles } from '@/lib/db/articles';
-import { ImageSlot } from '@/components/blog/ImageSlot';
+import { ArticleCard } from '@/components/blog/ArticleCard';
 import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
@@ -38,32 +36,7 @@ export default async function BlogIndexPage() {
           ) : (
             <div className="mt-14 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
               {posts.map((post) => (
-                <article key={post.slug} className="group">
-                  <Link href={`/blog/${post.slug}`} className="block">
-                    <ImageSlot
-                      src={post.cover.src}
-                      alt={post.cover.alt}
-                      ratio="aspect-[3/2]"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="transition-opacity group-hover:opacity-90"
-                    />
-                    <p className="mt-5 flex flex-wrap items-center gap-x-2.5 text-xs text-stone">
-                      <span className="eyebrow text-terracotta">{post.category}</span>
-                      <span aria-hidden>·</span>
-                      <time dateTime={post.publishedAt ?? post.createdAt}>
-                        {formatArticleDate(post.publishedAt ?? post.createdAt)}
-                      </time>
-                      <span aria-hidden>·</span>
-                      <span>{readingMinutes(post.blocks)} min</span>
-                    </p>
-                    <h2 className="mt-2 font-serif text-2xl leading-snug text-ink transition-colors group-hover:text-terracotta">
-                      {post.title}
-                    </h2>
-                    <p className="mt-2 leading-relaxed text-ink-mid">
-                      {truncateWords(post.excerpt, 30)}
-                    </p>
-                  </Link>
-                </article>
+                <ArticleCard key={post.slug} post={post} />
               ))}
             </div>
           )}

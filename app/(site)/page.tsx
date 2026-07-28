@@ -6,6 +6,7 @@ import { DirectAdvantage } from '@/components/DirectAdvantage';
 import { Host } from '@/components/Host';
 import { Reviews } from '@/components/Reviews';
 import { LocationMap } from '@/components/LocationMap';
+import { HomeArticles } from '@/components/HomeArticles';
 import { HomeFaq } from '@/components/HomeFaq';
 import { HomeToc } from '@/components/HomeToc';
 import { Footer } from '@/components/Footer';
@@ -41,6 +42,8 @@ export default async function HomePage() {
       <Host />
       <Reviews />
       <LocationMap />
+      {/* Async : lit les articles publiés. Masquée si moins de 3. */}
+      <HomeArticles />
       <HomeFaq />
       <Footer />
       {/* Bouton flottant « Réserver » réservé à la page d'accueil. Sur les
