@@ -58,6 +58,12 @@ export function Nav() {
           >
             Préparer son séjour
           </Link>
+          <Link
+            href="/contact"
+            className="hidden text-sm tracking-wide text-ink-mid transition-colors hover:text-terracotta lg:inline-block"
+          >
+            Contact
+          </Link>
           <button
             type="button"
             onClick={() => openBooking()}
@@ -108,6 +114,15 @@ export function Nav() {
                 className="block py-3 text-base text-ink-mid"
               >
                 Préparer son séjour
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/contact"
+                onClick={() => setMenuOpen(false)}
+                className="block py-3 text-base text-ink-mid"
+              >
+                Contact
               </Link>
             </li>
             <li className="pt-2">
