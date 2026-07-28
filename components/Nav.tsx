@@ -31,23 +31,25 @@ export function Nav() {
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-container items-center justify-between px-5 sm:h-[72px] sm:px-8">
-        <a
-          href="#top"
-          className="flex items-center gap-3"
-          aria-label={`${villaData.name}, retour en haut`}
-        >
-          <Image
-            src={villaData.images.logo.src}
-            alt={villaData.images.logo.alt}
-            width={44}
-            height={44}
-            priority
-            className="h-9 w-9 object-contain sm:h-11 sm:w-11"
-          />
-          <span className="font-serif text-xl leading-none tracking-tight text-ink sm:text-2xl">
-            Villa <span className="text-terracotta">{villaData.shortName}</span>
-          </span>
-        </a>
+        {/* Sur l'accueil, le logo remonte en haut de page (#top) ; ailleurs, il
+            ramène à l'accueil via un vrai lien de navigation. */}
+        {isHome ? (
+          <a
+            href="#top"
+            className="flex items-center gap-3"
+            aria-label={`${villaData.name}, retour en haut`}
+          >
+            <LogoMark />
+          </a>
+        ) : (
+          <Link
+            href="/"
+            className="flex items-center gap-3"
+            aria-label={`${villaData.name}, retour à l’accueil`}
+          >
+            <LogoMark />
+          </Link>
+        )}
 
         <div className="flex items-center gap-4 sm:gap-6">
           {/* Les ancres des sections vivent désormais dans la table des matières
@@ -141,5 +143,24 @@ export function Nav() {
         </div>
       )}
     </header>
+  );
+}
+
+/** Marque (logo + nom), partagée par les deux variantes du lien d'en-tête. */
+function LogoMark() {
+  return (
+    <>
+      <Image
+        src={villaData.images.logo.src}
+        alt={villaData.images.logo.alt}
+        width={44}
+        height={44}
+        priority
+        className="h-9 w-9 object-contain sm:h-11 sm:w-11"
+      />
+      <span className="font-serif text-xl leading-none tracking-tight text-ink sm:text-2xl">
+        Villa <span className="text-terracotta">{villaData.shortName}</span>
+      </span>
+    </>
   );
 }
