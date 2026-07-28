@@ -7,6 +7,7 @@ import { Host } from '@/components/Host';
 import { Reviews } from '@/components/Reviews';
 import { LocationMap } from '@/components/LocationMap';
 import { HomeFaq } from '@/components/HomeFaq';
+import { HomeToc } from '@/components/HomeToc';
 import { Footer } from '@/components/Footer';
 import { StickyCtaButton } from '@/components/StickyCtaButton';
 import { getPricingConfig } from '@/lib/db/settings';
@@ -31,6 +32,7 @@ export default async function HomePage() {
 
   return (
     <main>
+      <HomeToc />
       <Hero priceFrom={priceFrom(pricing)} seasonLabel={openSeasonLabel(pricing)} />
       <About />
       <Amenities />

@@ -27,6 +27,12 @@
     scroll-behavior: smooth;
   }
 
+  /* Décale la cible des ancres sous le header fixe (~72 px) : une section
+     visée par la TOC ou le menu ne se cache plus derrière le header. */
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
   body {
     background-color: var(--color-white);
     color: var(--color-ink);

@@ -1,22 +1,17 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useBooking } from './BookingContext';
 import { villaData } from '@/lib/content';
-
-const LINKS = [
-  { label: 'La Villa', href: '#about' },
-  { label: 'Équipements', href: '#amenities' },
-  { label: 'Galerie', href: '#gallery' },
-  { label: 'Hôtes', href: '#hosts' },
-  { label: 'Avis', href: '#reviews' },
-  { label: 'Localisation', href: '#location' },
-  { label: 'FAQ', href: '#faq' },
-];
+import { SECTION_LINKS } from '@/lib/home-nav';
 
 export function Nav() {
   const { openBooking } = useBooking();
+  const pathname = usePathname();
+  const isHome = pathname === '/';
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -54,20 +49,15 @@ export function Nav() {
           </span>
         </a>
 
-        <ul className="hidden items-center gap-8 lg:flex">
-          {LINKS.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="text-sm tracking-wide text-ink-mid transition-colors hover:text-terracotta"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4 sm:gap-6">
+          {/* Les ancres des sections vivent désormais dans la table des matières
+              flottante (HomeToc). Le header pointe vers le blog. */}
+          <Link
+            href="/blog"
+            className="hidden text-sm tracking-wide text-ink-mid transition-colors hover:text-terracotta lg:inline-block"
+          >
+            Préparer son séjour
+          </Link>
           <button
             type="button"
             onClick={() => openBooking()}
@@ -97,17 +87,29 @@ export function Nav() {
       {menuOpen && (
         <div className="border-t border-ink/10 bg-cream/95 backdrop-blur-md lg:hidden">
           <ul className="mx-auto flex max-w-container flex-col px-5 py-3">
-            {LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="block py-3 text-base text-ink-mid"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {/* Sur mobile, faute de TOC flottante, les ancres restent dans le
+                menu — mais uniquement sur la page d'accueil, où elles pointent. */}
+            {isHome &&
+              SECTION_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="block py-3 text-base text-ink-mid"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            <li>
+              <Link
+                href="/blog"
+                onClick={() => setMenuOpen(false)}
+                className="block py-3 text-base text-ink-mid"
+              >
+                Préparer son séjour
+              </Link>
+            </li>
             <li className="pt-2">
               <button
                 type="button"
