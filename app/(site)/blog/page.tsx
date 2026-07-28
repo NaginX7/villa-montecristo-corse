@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatArticleDate, readingMinutes } from '@/lib/blog';
+import { formatArticleDate, readingMinutes, truncateWords } from '@/lib/blog';
 import { listPublishedArticles } from '@/lib/db/articles';
 import { ImageSlot } from '@/components/blog/ImageSlot';
 import { Footer } from '@/components/Footer';
@@ -59,7 +59,9 @@ export default async function BlogIndexPage() {
                     <h2 className="mt-2 font-serif text-2xl leading-snug text-ink transition-colors group-hover:text-terracotta">
                       {post.title}
                     </h2>
-                    <p className="mt-2 leading-relaxed text-ink-mid">{post.excerpt}</p>
+                    <p className="mt-2 leading-relaxed text-ink-mid">
+                      {truncateWords(post.excerpt, 30)}
+                    </p>
                   </Link>
                 </article>
               ))}

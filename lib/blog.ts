@@ -127,6 +127,15 @@ export function readingMinutes(blocks: Block[]): number {
   return Math.max(1, Math.round(words / 200));
 }
 
+/** Réduit un texte à `max` mots, en ajoutant une ellipse s'il a été coupé.
+ *  Sert aux cartes de la liste du blog, où une accroche entière prend trop de
+ *  hauteur. */
+export function truncateWords(text: string, max = 30): string {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  if (words.length <= max) return text.trim();
+  return words.slice(0, max).join(' ') + '…';
+}
+
 export function formatArticleDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
