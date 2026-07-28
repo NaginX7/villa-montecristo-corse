@@ -1,16 +1,15 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { villaData } from '@/lib/content';
 import { useBooking } from './BookingContext';
 
+// Mêmes liens que le header : des pages du site, pas des ancres de section
+// (qui ne mèneraient nulle part depuis un article ou la page contact).
 const navLinks = [
-  { label: 'La Villa', href: '#about' },
-  { label: 'Équipements', href: '#amenities' },
-  { label: 'Galerie', href: '#gallery' },
-  { label: 'Hôtes', href: '#hosts' },
-  { label: 'Avis', href: '#reviews' },
-  { label: 'Localisation', href: '#location' },
+  { label: 'Préparer son séjour', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export function Footer() {
@@ -52,12 +51,12 @@ export function Footer() {
             <ul className="mt-5 space-y-3">
               {navLinks.map((l) => (
                 <li key={l.href}>
-                  <a
+                  <Link
                     href={l.href}
                     className="text-sm text-cream/75 transition-colors hover:text-terracotta"
                   >
                     {l.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
