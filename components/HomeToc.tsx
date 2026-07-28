@@ -14,6 +14,20 @@ const IDS = SECTION_LINKS.map((l) => l.href.slice(1));
 export function HomeToc() {
   const [active, setActive] = useState<string>(IDS[0]);
   const [visible, setVisible] = useState(false);
+  // Ids des sections réellement présentes dans le DOM. `null` = « pas encore
+  // mesuré » : on affiche alors toutes les entrées, pour que le premier rendu
+  // client corresponde au SSR (aucune divergence d'hydratation). Après montage,
+  // on filtre — une section masquée (ex. « articles » si < 3 articles) disparaît
+  // ainsi de la TOC au lieu d'y laisser un lien mort.
+  const [present, setPresent] = useState<Set<string> | null>(null);
+
+  useEffect(() => {
+    setPresent(new Set(IDS.filter((id) => document.getElementById(id))));
+  }, []);
+
+  const links = present
+    ? SECTION_LINKS.filter((l) => present.has(l.href.slice(1)))
+    : SECTION_LINKS;
 
   // Scroll-spy : une fine bande à ~35 % du haut du viewport désigne la section
   // « active » — celle qui la traverse.
@@ -54,7 +68,7 @@ export function HomeToc() {
         }`}
       >
         <ol className="space-y-0.5">
-          {SECTION_LINKS.map((link) => {
+          {links.map((link) => {
             const isActive = active === link.href.slice(1);
             return (
               <li key={link.href}>

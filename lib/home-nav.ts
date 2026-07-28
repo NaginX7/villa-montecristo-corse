@@ -13,5 +13,6 @@ export const SECTION_LINKS: SectionLink[] = [
   { label: 'Hôtes', href: '#hosts' },
   { label: 'Avis', href: '#reviews' },
   { label: 'Localisation', href: '#location' },
+  { label: 'Le journal', href: '#articles' },
   { label: 'FAQ', href: '#faq' },
 ];
