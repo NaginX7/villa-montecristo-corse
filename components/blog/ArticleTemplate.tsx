@@ -38,7 +38,10 @@ function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
           {block.items.map((item, i) => (
             <li key={i} className="flex gap-3 leading-[1.75] text-ink-mid">
               <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" />
-              {renderRichText(item)}
+              {/* Le texte (et sa mise en forme) doit vivre dans UN seul enfant
+                  flex : sinon chaque segment gras/italique devient une colonne
+                  espacée par gap-3 et la puce se disloque au retour à la ligne. */}
+              <span className="min-w-0">{renderRichText(item)}</span>
             </li>
           ))}
         </ul>
