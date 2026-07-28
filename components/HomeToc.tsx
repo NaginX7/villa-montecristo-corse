@@ -47,7 +47,7 @@ export function HomeToc() {
     <div className="fixed left-3 top-1/2 z-40 hidden -translate-y-1/2 lg:block xl:left-6">
       <nav
         aria-label="Sommaire de la page"
-        className={`rounded-ui border border-ink/10 bg-cream/80 px-4 py-4 shadow-sm backdrop-blur-md transition-all duration-500 ${
+        className={`rounded-ui border border-ink/10 bg-white/30 px-4 py-4 shadow-sm backdrop-blur-lg transition-all duration-500 ${
           visible
             ? 'translate-x-0 opacity-100'
             : 'pointer-events-none -translate-x-3 opacity-0'
