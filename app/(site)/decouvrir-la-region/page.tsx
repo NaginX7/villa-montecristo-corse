@@ -133,7 +133,7 @@ export default async function RegionPage() {
       </section>
 
       {/* Thèmes */}
-      <section className="bg-cream pb-8">
+      <section className="bg-cream pb-8 pt-20 sm:pt-24">
         <div className="mx-auto grid max-w-container grid-cols-1 gap-x-12 gap-y-12 px-5 sm:px-8 md:grid-cols-2">
           {THEMES.map((t) => (
             <article key={t.title}>
