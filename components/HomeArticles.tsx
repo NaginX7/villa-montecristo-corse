@@ -3,7 +3,7 @@ import { listPublishedArticles } from '@/lib/db/articles';
 import { ArticleCard } from './blog/ArticleCard';
 import { Reveal } from './Reveal';
 
-/** Section « Préparer son séjour » de la page d'accueil : les 3 articles les
+/** Section « Nos derniers articles » de la page d'accueil : les 3 articles les
  *  plus récents, pour nourrir l'envie de la destination et créer un maillage
  *  interne vers le blog (SEO).
  *
