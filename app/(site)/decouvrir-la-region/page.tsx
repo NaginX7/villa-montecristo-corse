@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { villaData } from '@/lib/content';
 import { listPublishedArticles } from '@/lib/db/articles';
@@ -97,14 +98,35 @@ export default async function RegionPage() {
         />
       )}
 
-      {/* En-tête */}
-      <section className="bg-cream pb-16 pt-28 sm:pt-32">
-        <div className="mx-auto max-w-container px-5 sm:px-8">
-          <p className="eyebrow text-terracotta">Découvrir la région</p>
-          <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight text-ink sm:text-5xl lg:text-6xl">
-            Que faire autour de la <em className="italic text-terracotta">villa</em>
+      {/* En-tête — grand fond immersif.
+          Pour un fond VIDÉO « mer », remplacer le <Image> ci-dessous par :
+            <video autoPlay loop muted playsInline poster="/images/…"
+              className="absolute inset-0 -z-10 h-full w-full object-cover">
+              <source src="/videos/mer.webm" type="video/webm" />
+              <source src="/videos/mer.mp4" type="video/mp4" />
+            </video>
+          (clip court, muet, mp4/webm — surtout pas un GIF). */}
+      <section className="relative isolate flex min-h-[60vh] items-end overflow-hidden">
+        <Image
+          src="/images/piscine-villa-exterieur.jpg"
+          alt=""
+          aria-hidden
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover"
+        />
+        {/* Voile dégradé : garde le texte clair lisible sur la photo. */}
+        <div
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/85 via-ink/45 to-ink/45"
+          aria-hidden
+        />
+        <div className="mx-auto w-full max-w-container px-5 pb-16 pt-40 sm:px-8 sm:pb-20 sm:pt-48">
+          <p className="eyebrow text-gold">Découvrir la région</p>
+          <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight text-cream sm:text-5xl lg:text-6xl">
+            Que faire autour de la <em className="italic text-gold">villa</em>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-mid">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-cream/85">
             À {villaData.location}, la Villa Monte-Cristo est idéalement placée sur
             l’axe nord-sud de la Corse. Plages, cascades, villages perchés et
             grands sites naturels : voici tout ce qui vous attend à quelques
