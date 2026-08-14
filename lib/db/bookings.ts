@@ -85,12 +85,14 @@ export async function listBookings(): Promise<Booking[]> {
 export async function updateBookingStatus(
   id: number,
   status: BookingStatus
-): Promise<void> {
+): Promise<Booking | null> {
   const db = getDb();
-  await db
+  const [row] = await db
     .update(bookings)
     .set({ status, updatedAt: new Date() })
-    .where(eq(bookings.id, id));
+    .where(eq(bookings.id, id))
+    .returning();
+  return row ?? null;
 }
 
 export async function getBookingStatus(id: number): Promise<BookingStatus | null> {
