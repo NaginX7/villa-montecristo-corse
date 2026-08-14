@@ -75,9 +75,12 @@ function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
 export function ArticleTemplate({
   article,
   priceFrom,
+  related = [],
 }: {
   article: Article;
   priceFrom: number;
+  /** Articles frères, pour le maillage interne (grappe de contenu). */
+  related?: Article[];
 }) {
   const minutes = readingMinutes(article.blocks);
   const { toc, anchors } = buildToc(article.blocks);
@@ -158,12 +161,41 @@ export function ArticleTemplate({
           ))}
 
           <hr className="mt-16 border-ink/10" />
-          <Link
-            href="/blog"
-            className="mt-8 inline-flex items-center gap-2 text-sm text-terracotta transition-colors hover:text-terracotta-dark"
-          >
-            ← Tous les articles
-          </Link>
+
+          {/* Maillage interne : chaque article renvoie vers ses frères et vers
+              la page pilier — c'est ce qui construit la grappe de contenu. */}
+          {related.length > 0 && (
+            <section className="mt-10">
+              <h2 className="eyebrow text-terracotta">Poursuivez la lecture</h2>
+              <ul className="mt-5 space-y-5">
+                {related.map((r) => (
+                  <li key={r.slug}>
+                    <Link href={`/blog/${r.slug}`} className="group block">
+                      <p className="eyebrow text-stone">{r.category}</p>
+                      <p className="mt-1 font-serif text-xl leading-snug text-ink transition-colors group-hover:text-terracotta">
+                        {r.title}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+            <Link
+              href="/blog"
+              className="inline-flex items-center gap-2 text-terracotta transition-colors hover:text-terracotta-dark"
+            >
+              ← Tous les articles
+            </Link>
+            <Link
+              href="/decouvrir-la-region"
+              className="inline-flex items-center gap-2 text-terracotta transition-colors hover:text-terracotta-dark"
+            >
+              Découvrir la région <span aria-hidden>→</span>
+            </Link>
+          </div>
         </div>
 
         <BookingAside priceFrom={priceFrom} />

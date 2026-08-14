@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getArticleBySlug } from '@/lib/db/articles';
+import { getArticleBySlug, listPublishedArticles } from '@/lib/db/articles';
 import { getPricingConfig } from '@/lib/db/settings';
 import { priceFrom } from '@/lib/pricing';
 import { stripRichText } from '@/lib/richtext';
@@ -62,6 +62,11 @@ export default async function ArticlePage({
 
   const pricing = await getPricingConfig();
   const isDraft = article.status !== 'published';
+
+  // Articles frères pour le bloc « Poursuivez la lecture » (maillage interne).
+  const related = (await listPublishedArticles())
+    .filter((a) => a.slug !== article.slug)
+    .slice(0, 3);
 
   const articleUrl = `${siteUrl}/blog/${article.slug}`;
 
@@ -145,7 +150,11 @@ export default async function ArticlePage({
           Brouillon — cet article n’est pas publié et reste invisible des moteurs de recherche.
         </p>
       )}
-      <ArticleTemplate article={article} priceFrom={priceFrom(pricing)} />
+      <ArticleTemplate
+        article={article}
+        priceFrom={priceFrom(pricing)}
+        related={related}
+      />
       <Footer />
     </main>
   );
