@@ -104,6 +104,40 @@ export async function getBookingStatus(id: number): Promise<BookingStatus | null
   return (row?.status as BookingStatus) ?? null;
 }
 
+/** Nombre de jours calendaires entre aujourd'hui et une date ISO (AAAA-MM-JJ). */
+function daysUntil(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  const target = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target.getTime() - today.getTime()) / 86_400_000);
+}
+
+/** Séjours à relancer avant l'arrivée : confirmés, avec email, arrivée dans 1 à
+ *  `within` jours, et pas encore relancés. La fenêtre (au lieu d'un J-7 strict)
+ *  rattrape les réservations confirmées tardivement ou un cron qui aurait sauté
+ *  un jour ; l'horodatage `reminderSentAt` évite tout doublon. */
+export async function listBookingsForReminder(within = 7): Promise<Booking[]> {
+  if (!isDatabaseConfigured()) return [];
+  const db = getDb();
+  const rows = await db.select().from(bookings);
+  return rows.filter((b) => {
+    if (b.status !== 'confirmed') return false;
+    if (!b.email) return false;
+    if (b.reminderSentAt) return false;
+    const d = daysUntil(String(b.checkIn));
+    return d >= 1 && d <= within;
+  });
+}
+
+export async function markReminderSent(id: number): Promise<void> {
+  const db = getDb();
+  await db
+    .update(bookings)
+    .set({ reminderSentAt: new Date() })
+    .where(eq(bookings.id, id));
+}
+
 /** Suppression définitive. Volontairement sans filet applicatif ici : c'est
  *  l'API qui vérifie que la demande a bien été refusée au préalable. */
 export async function deleteBooking(id: number): Promise<void> {

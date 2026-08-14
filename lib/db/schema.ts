@@ -62,6 +62,10 @@ export const bookings = pgTable(
     emailStatus: varchar('email_status', { length: 16 }), // sent | failed | skipped
     emailError: text('email_error'),
 
+    // Horodatage de l'envoi de la relance d'avant-séjour (J-7). Sert de garde-fou
+    // d'idempotence : le cron quotidien ne relance chaque séjour qu'une fois.
+    reminderSentAt: timestamp('reminder_sent_at', { withTimezone: true }),
+
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
