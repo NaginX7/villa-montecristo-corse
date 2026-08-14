@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { villaData } from '@/lib/content';
 import { Reveal } from './Reveal';
 
@@ -43,6 +44,16 @@ export function LocationMap() {
               </Reveal>
             ))}
           </ul>
+
+          <Reveal index={2}>
+            <Link
+              href="/decouvrir-la-region"
+              className="mt-8 inline-flex items-center gap-2 text-sm font-medium tracking-wide text-terracotta transition-colors hover:text-terracotta-dark"
+            >
+              Que faire autour de la villa
+              <span aria-hidden>→</span>
+            </Link>
+          </Reveal>
         </div>
 
         <Reveal index={2}>

@@ -8,6 +8,7 @@ import { useBooking } from './BookingContext';
 // Mêmes liens que le header : des pages du site, pas des ancres de section
 // (qui ne mèneraient nulle part depuis un article ou la page contact).
 const navLinks = [
+  { label: 'Découvrir la région', href: '/decouvrir-la-region' },
   { label: 'Préparer son séjour', href: '/blog' },
   { label: 'Contact', href: '/contact' },
 ];
