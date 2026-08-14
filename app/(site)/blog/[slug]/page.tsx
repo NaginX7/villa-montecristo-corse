@@ -4,12 +4,23 @@ import { getArticleBySlug } from '@/lib/db/articles';
 import { getPricingConfig } from '@/lib/db/settings';
 import { priceFrom } from '@/lib/pricing';
 import { stripRichText } from '@/lib/richtext';
-import type { Block } from '@/lib/blog';
+import { truncateChars, type Block } from '@/lib/blog';
+import { villaData } from '@/lib/content';
 import { ArticleTemplate } from '@/components/blog/ArticleTemplate';
 import { Footer } from '@/components/Footer';
 
 // Rendu a la demande : l'article et le tarif de l'encart viennent de la base.
 export const dynamic = 'force-dynamic';
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://villa-montecristo-corse.fr';
+
+/** URL absolue d'une image d'article (les couvertures Blob le sont déjà ; un
+ *  chemin /images/ local est préfixé du domaine). Schéma et OG exigent l'absolu. */
+function absoluteImage(src: string | null): string {
+  if (!src) return `${siteUrl}${villaData.images.og}`;
+  return src.startsWith('http') ? src : `${siteUrl}${src}`;
+}
 
 export async function generateMetadata({
   params,
@@ -19,8 +30,9 @@ export async function generateMetadata({
   const article = await getArticleBySlug(params.slug);
   if (!article) return {};
 
-  // La meta description prime ; vide, on retombe sur l'accroche.
-  const description = article.metaDescription.trim() || article.excerpt;
+  // La meta description prime ; vide, on retombe sur l'accroche. Bornée à ~160
+  // caractères pour ne pas être tronquée par Google.
+  const description = truncateChars(article.metaDescription.trim() || article.excerpt);
 
   return {
     title: `${article.title} | Villa Monte-Cristo`,
@@ -51,14 +63,37 @@ export default async function ArticlePage({
   const pricing = await getPricingConfig();
   const isDraft = article.status !== 'published';
 
+  const articleUrl = `${siteUrl}/blog/${article.slug}`;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: article.title,
-    description: article.metaDescription.trim() || article.excerpt,
+    description: truncateChars(article.metaDescription.trim() || article.excerpt),
+    image: absoluteImage(article.cover.src),
     datePublished: article.publishedAt ?? article.createdAt,
     dateModified: article.updatedAt,
-    author: { '@type': 'Organization', name: 'Villa Monte-Cristo' },
+    author: { '@type': 'Organization', name: 'Villa Monte-Cristo', url: siteUrl },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Villa Monte-Cristo',
+      logo: {
+        '@type': 'ImageObject',
+        url: `${siteUrl}${villaData.images.logo.src}`,
+      },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+  };
+
+  // Fil d'Ariane : éligible à un résultat enrichi et clarifie la hiérarchie.
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Le journal', item: `${siteUrl}/blog` },
+      { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
+    ],
   };
 
   // Données structurées FAQ : Google peut les afficher en résultat enrichi.
@@ -89,6 +124,13 @@ export default async function ArticlePage({
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      {!isDraft && (
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
         />
       )}
       {!isDraft && faqLd && (

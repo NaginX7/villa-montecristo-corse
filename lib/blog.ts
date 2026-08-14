@@ -136,6 +136,16 @@ export function truncateWords(text: string, max = 30): string {
   return words.slice(0, max).join(' ') + '…';
 }
 
+/** Tronque un texte à `max` caractères, à la limite d'un mot, avec ellipse.
+ *  Sert aux meta descriptions : au-delà de ~160 caractères, Google coupe. */
+export function truncateChars(text: string, max = 160): string {
+  const t = text.trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.]+$/, '') + '…';
+}
+
 export function formatArticleDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';

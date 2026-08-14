@@ -6,7 +6,7 @@ import { Footer } from '@/components/Footer';
 export const metadata: Metadata = {
   title: 'Contact | Villa Monte-Cristo',
   description:
-    'Une question sur la Villa Monte-Cristo à Talasani (Haute-Corse) ? Écrivez-nous ou appelez-nous : vous échangez en direct avec les propriétaires, réponse en général sous quelques heures.',
+    'Une question sur la Villa Monte-Cristo à Talasani (Haute-Corse) ? Écrivez-nous ou appelez-nous : réponse en direct des propriétaires sous quelques heures.',
   alternates: { canonical: '/contact' },
 };
 

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   title:
     'Villa Monte-Cristo – Location villa avec piscine en Corse | Talasani, Moriani-Plage',
   description:
-    'Louez en direct la Villa Monte-Cristo à Talasani, Haute-Corse : piscine privée chauffée, jardin clos, 11 voyageurs, plage de Moriani à 500 m. Meilleur prix garanti, sans frais de service.',
+    'Louez en direct la Villa Monte-Cristo à Talasani, Haute-Corse : piscine chauffée, jardin clos, 11 voyageurs, plage de Moriani à 500 m. Sans commission.',
   keywords: [
     'location villa Corse',
     'villa piscine Moriani-Plage',

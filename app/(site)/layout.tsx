@@ -16,7 +16,11 @@ const jsonLd = {
   url: siteUrl,
   telephone: villaData.phone,
   email: villaData.email,
-  image: villaData.images.og,
+  // URL absolue : Google ignore les images de schéma en chemin relatif.
+  image: `${siteUrl}${villaData.images.og}`,
+  // Profil faisant autorité pour la même entité — lève l'ambiguïté avec la
+  // « Villa Montecristo » de Corfou et rattache la fiche Google Business.
+  sameAs: [villaData.googleMapsUrl],
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Talasani',
