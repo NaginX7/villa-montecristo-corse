@@ -21,13 +21,13 @@ export async function HomeArticles() {
         </Reveal>
         <Reveal index={1}>
           <h2 className="mt-4 font-serif text-4xl text-ink sm:text-5xl">
-            Préparer son <em className="italic text-terracotta">séjour</em>
+            Nos derniers <em className="italic text-terracotta">articles</em>
           </h2>
         </Reveal>
         <Reveal index={2}>
           <p className="mt-6 max-w-2xl leading-relaxed text-ink-mid">
-            Nos guides et nos adresses pour profiter de la Costa Verde : plages,
-            cascades, villages perchés et balades, à quelques minutes de la villa.
+            Les coups de cœur de nos hôtes et nos conseils pour la Corse, publiés
+            au fil des saisons.
           </p>
         </Reveal>
 

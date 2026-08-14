@@ -61,6 +61,12 @@ export function Nav() {
             Découvrir la région
           </Link>
           <Link
+            href="/blog"
+            className="hidden text-sm tracking-wide text-ink-mid transition-colors hover:text-terracotta lg:inline-block"
+          >
+            Le journal
+          </Link>
+          <Link
             href="/contact"
             className="hidden text-sm tracking-wide text-ink-mid transition-colors hover:text-terracotta lg:inline-block"
           >
