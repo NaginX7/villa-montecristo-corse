@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { villaData } from '@/lib/content';
 import { listPublishedArticles } from '@/lib/db/articles';
@@ -98,25 +97,23 @@ export default async function RegionPage() {
         />
       )}
 
-      {/* En-tête — grand fond immersif.
-          Pour un fond VIDÉO « mer », remplacer le <Image> ci-dessous par :
-            <video autoPlay loop muted playsInline poster="/images/…"
-              className="absolute inset-0 -z-10 h-full w-full object-cover">
-              <source src="/videos/mer.webm" type="video/webm" />
-              <source src="/videos/mer.mp4" type="video/mp4" />
-            </video>
-          (clip court, muet, mp4/webm — surtout pas un GIF). */}
-      <section className="relative isolate flex min-h-[60vh] items-end overflow-hidden">
-        <Image
-          src="/images/piscine-villa-exterieur.jpg"
-          alt=""
+      {/* En-tête — grand fond vidéo (mer, muet, en boucle).
+          Le poster s'affiche instantanément (candidat LCP) puis la vidéo prend
+          le relais ; si l'autoplay est bloqué, le poster reste — il fait office
+          d'image de repli. */}
+      <section className="relative isolate flex min-h-[60vh] items-end overflow-hidden bg-ink">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster="/images/mer-poster.jpg"
           aria-hidden
-          fill
-          priority
-          sizes="100vw"
-          className="-z-10 object-cover"
-        />
-        {/* Voile dégradé : garde le texte clair lisible sur la photo. */}
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+        >
+          <source src="/videos/mer.mp4" type="video/mp4" />
+        </video>
+        {/* Voile dégradé : garde le texte clair lisible sur la vidéo. */}
         <div
           className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/85 via-ink/45 to-ink/45"
           aria-hidden
