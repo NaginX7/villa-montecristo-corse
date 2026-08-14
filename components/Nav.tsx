@@ -55,10 +55,10 @@ export function Nav() {
           {/* Les ancres des sections vivent désormais dans la table des matières
               flottante (HomeToc). Le header pointe vers le blog. */}
           <Link
-            href="/blog"
+            href="/decouvrir-la-region"
             className="hidden text-sm tracking-wide text-ink-mid transition-colors hover:text-terracotta lg:inline-block"
           >
-            Préparer son séjour
+            Découvrir la région
           </Link>
           <Link
             href="/contact"
@@ -111,11 +111,20 @@ export function Nav() {
               ))}
             <li>
               <Link
+                href="/decouvrir-la-region"
+                onClick={() => setMenuOpen(false)}
+                className="block py-3 text-base text-ink-mid"
+              >
+                Découvrir la région
+              </Link>
+            </li>
+            <li>
+              <Link
                 href="/blog"
                 onClick={() => setMenuOpen(false)}
                 className="block py-3 text-base text-ink-mid"
               >
-                Préparer son séjour
+                Le journal
               </Link>
             </li>
             <li>

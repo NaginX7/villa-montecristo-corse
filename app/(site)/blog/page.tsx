@@ -6,7 +6,7 @@ import { Footer } from '@/components/Footer';
 export const metadata: Metadata = {
   title: 'Le journal de la villa | Villa Monte-Cristo',
   description:
-    'Nos conseils pour préparer votre séjour en Corse : plages de la Costa Verde, randonnées, adresses autour de Moriani et de Talasani.',
+    'Le journal de la Villa Monte-Cristo : nos articles et récits au fil des saisons, entre conseils et coups de cœur de nos hôtes en Corse.',
   alternates: { canonical: '/blog' },
 };
 
@@ -22,11 +22,11 @@ export default async function BlogIndexPage() {
         <div className="mx-auto max-w-container px-5 sm:px-8">
           <p className="eyebrow text-terracotta">Le journal</p>
           <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight text-ink sm:text-5xl lg:text-6xl">
-            Préparer son séjour en <em className="italic text-terracotta">Corse</em>
+            Nos articles &amp; <em className="italic text-terracotta">récits</em>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-mid">
-            Nos conseils et nos adresses pour profiter de la Costa Verde, des plages de
-            Moriani aux villages de la Castagniccia.
+            Les coups de cœur de nos hôtes, nos conseils et les nouveautés autour de
+            la villa — publiés au fil des saisons.
           </p>
 
           {posts.length === 0 ? (
