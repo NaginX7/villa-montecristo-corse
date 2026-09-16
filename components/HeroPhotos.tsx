@@ -82,7 +82,6 @@ export function HeroPhotos() {
         img={POOL[idx[0]]}
         className="col-span-2 row-span-1 min-h-[200px]"
         sizes="(max-width: 1024px) 100vw, min(50vw, 960px)"
-        canPrioritize
       />
       <Slot
         img={POOL[idx[1]]}
@@ -108,26 +107,16 @@ function Slot({
   img,
   className,
   sizes,
-  canPrioritize = false,
 }: {
   img: VillaImage;
   className: string;
   sizes: string;
-  canPrioritize?: boolean;
 }) {
   const [layerA, setLayerA] = useState<VillaImage>(img);
   const [layerB, setLayerB] = useState<VillaImage>(img);
   const [showB, setShowB] = useState(false);
   const showBRef = useRef(false);
   const prevSrc = useRef(img.src);
-  const firstRef = useRef(true);
-
-  // `priority` (préchargement) seulement sur la toute première image affichée
-  // — candidate au LCP. Les suivantes se chargent à la demande.
-  const priorityA = canPrioritize && firstRef.current;
-  useEffect(() => {
-    firstRef.current = false;
-  }, []);
 
   // À chaque nouvelle photo : on la charge sur le calque caché, puis on bascule.
   useEffect(() => {
@@ -156,7 +145,6 @@ function Slot({
           alt={showB ? '' : layerA.alt}
           aria-hidden={showB}
           fill
-          priority={priorityA}
           sizes={sizes}
           className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
         />

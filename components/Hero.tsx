@@ -32,6 +32,13 @@ export function Hero({
           alt=""
           aria-hidden
           fill
+          // Mesuré via PageSpeed Insights : cette image (qui couvre toute la
+          // colonne gauche) est le véritable élément LCP, sur mobile comme sur
+          // desktop — la grille de droite (HeroPhotos), fragmentée en 3
+          // cellules, est toujours plus petite en surface rendue. `priority`
+          // est donc requis ici ; sans lui, le chargement lazy ajoute ~1,7 s
+          // de délai de découverte sur mobile (throttling réseau du test).
+          priority
           quality={35}
           sizes="(max-width: 1024px) 100vw, min(50vw, 960px)"
           className="object-cover opacity-[0.18]"
