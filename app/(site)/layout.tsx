@@ -1,4 +1,5 @@
 import { villaData } from '@/lib/content';
+import { PRICE_FROM } from '@/lib/pricing';
 import { BookingProvider } from '@/components/BookingContext';
 import { Nav } from '@/components/Nav';
 import { BookingModal } from '@/components/BookingModal';
@@ -11,13 +12,21 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'LodgingBusiness',
   name: villaData.name,
+  // Graphies alternatives recherchées par les voyageurs (sans tiret, avec
+  // espace, ou avec la faute « Christo ») : lève l'ambiguïté d'entité pour
+  // Google sans dupliquer le nom officiel affiché sur le site.
+  alternateName: ['Villa Montecristo', 'Villa Monte Cristo', 'Villa Monte Christo'],
   description:
     'Villa de plain-pied en location directe à Talasani, Haute-Corse (Costa Verde). Piscine privée chauffée, jardin clos de 10 ares, 4 chambres pour 11 voyageurs, plage de Moriani à 500 m.',
   url: siteUrl,
   telephone: villaData.phone,
   email: villaData.email,
-  // URL absolue : Google ignore les images de schéma en chemin relatif.
-  image: `${siteUrl}${villaData.images.og}`,
+  // URLs absolues : Google ignore les images de schéma en chemin relatif.
+  image: [
+    villaData.images.og,
+    villaData.images.hero[1].src,
+    villaData.images.hero[2].src,
+  ].map((src) => `${siteUrl}${src}`),
   // Profil faisant autorité pour la même entité — lève l'ambiguïté avec la
   // « Villa Montecristo » de Corfou et rattache la fiche Google Business.
   sameAs: [villaData.googleMapsUrl],
@@ -33,7 +42,13 @@ const jsonLd = {
     latitude: villaData.coordinates.lat,
     longitude: villaData.coordinates.lng,
   },
-  priceRange: '€€€',
+  priceRange: `À partir de ${PRICE_FROM} € / nuit`,
+  numberOfRooms: villaData.bedrooms,
+  occupancy: {
+    '@type': 'QuantitativeValue',
+    maxValue: villaData.maxGuests,
+    unitText: 'Person',
+  },
   amenityFeature: [
     'Piscine privée chauffée',
     'Jardin clos',
