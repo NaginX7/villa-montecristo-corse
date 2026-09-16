@@ -1,20 +1,8 @@
-'use client';
-
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { villaData } from '@/lib/content';
 import { formatEuro } from '@/lib/pricing';
 import { BookingBar } from './BookingBar';
 import { HeroPhotos } from './HeroPhotos';
-
-const fade = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 + i * 0.1 },
-  }),
-};
 
 export function Hero({
   priceFrom,
@@ -44,41 +32,21 @@ export function Hero({
           alt=""
           aria-hidden
           fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          quality={35}
+          sizes="(max-width: 1024px) 100vw, min(50vw, 960px)"
           className="object-cover opacity-[0.18]"
         />
         <div className="absolute inset-0 bg-maquis/40" aria-hidden />
 
         <div className="relative z-10 max-w-xl">
-          <motion.p
-            custom={0}
-            variants={fade}
-            initial="hidden"
-            animate="visible"
-            className="eyebrow text-gold"
-          >
-            Haute-Corse · Talasani · Costa Verde
-          </motion.p>
+          <p className="eyebrow text-gold">Haute-Corse · Talasani · Costa Verde</p>
 
-          <motion.h1
-            custom={1}
-            variants={fade}
-            initial="hidden"
-            animate="visible"
-            className="mt-5 font-serif text-5xl leading-[1.05] text-cream sm:text-6xl lg:text-7xl"
-          >
+          <h1 className="mt-5 font-serif text-5xl leading-[1.05] text-cream sm:text-6xl lg:text-7xl">
             Votre villa en Corse, <em className="italic text-gold">piscine privée</em>{' '}
             et plage à pied
-          </motion.h1>
+          </h1>
 
-          <motion.ul
-            custom={2}
-            variants={fade}
-            initial="hidden"
-            animate="visible"
-            className="mt-8 flex flex-wrap gap-2.5"
-          >
+          <ul className="mt-8 flex flex-wrap gap-2.5">
             {badges.map((b) => (
               <li
                 key={b}
@@ -87,15 +55,9 @@ export function Hero({
                 {b}
               </li>
             ))}
-          </motion.ul>
+          </ul>
 
-          <motion.div
-            custom={3}
-            variants={fade}
-            initial="hidden"
-            animate="visible"
-            className="mt-10"
-          >
+          <div className="mt-10">
             <p className="text-cream/70">À partir de</p>
             <p className="font-serif text-5xl text-cream">
               {formatEuro(priceFrom)}
@@ -106,7 +68,7 @@ export function Hero({
                 Réservation directe · Zéro commission · Meilleur prix garanti
               </span>
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
 

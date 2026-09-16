@@ -81,18 +81,18 @@ export function HeroPhotos() {
       <Slot
         img={POOL[idx[0]]}
         className="col-span-2 row-span-1 min-h-[200px]"
-        sizes="(max-width: 1024px) 100vw, 50vw"
+        sizes="(max-width: 1024px) 100vw, min(50vw, 960px)"
         canPrioritize
       />
       <Slot
         img={POOL[idx[1]]}
         className="min-h-[160px]"
-        sizes="(max-width: 1024px) 50vw, 25vw"
+        sizes="(max-width: 1024px) 50vw, min(25vw, 480px)"
       />
       <Slot
         img={POOL[idx[2]]}
         className="min-h-[160px]"
-        sizes="(max-width: 1024px) 50vw, 25vw"
+        sizes="(max-width: 1024px) 50vw, min(25vw, 480px)"
       />
     </div>
   );

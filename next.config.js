@@ -9,6 +9,12 @@ const nextConfig = {
   reactStrictMode: true,
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Le conteneur le plus large du site fait 1280px (max-w-container), et
+    // aucune image n'est jamais affichée au-delà de ~960-1200px de large même
+    // en plein écran (voir sizes="min(50vw, 960px)" du hero). Les paliers
+    // 2048/3840 par défaut de Next ne servent donc jamais qu'à gonfler les
+    // téléchargements sur les grands écrans à forte densité de pixels.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     remotePatterns: [
       {
         protocol: 'https',
