@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import Lightbox from 'yet-another-react-lightbox';
 import 'yet-another-react-lightbox/styles.css';
 import { villaData } from '@/lib/content';
 import { Reveal } from './Reveal';
+import { PhotoTile } from './PhotoTile';
 
 // Les 5 premières photos en grille asymétrique 12 colonnes (desktop) + mosaïque (mobile).
 const FEATURED_CLASSES = [
@@ -47,10 +47,11 @@ export function Gallery() {
         {/* Grille asymétrique — 5 photos mises en avant */}
         <div className="mt-12 grid grid-cols-2 gap-3 [grid-auto-rows:150px] md:grid-cols-12 md:[grid-auto-rows:200px] lg:[grid-auto-rows:240px]">
           {featured.map((photo, i) => (
-            <GalleryTile
+            <PhotoTile
               key={photo.src}
               photo={photo}
               className={FEATURED_CLASSES[i]}
+              sizes="(max-width: 768px) 50vw, 33vw"
               onClick={() => setIndex(i)}
             />
           ))}
@@ -60,10 +61,11 @@ export function Gallery() {
         {rest.length > 0 && (
           <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {rest.map((photo, i) => (
-              <GalleryTile
+              <PhotoTile
                 key={photo.src}
                 photo={photo}
                 className="aspect-[4/3]"
+                sizes="(max-width: 768px) 50vw, 33vw"
                 onClick={() => setIndex(i + 5)}
               />
             ))}
@@ -79,35 +81,5 @@ export function Gallery() {
         styles={{ container: { backgroundColor: 'rgba(26,26,24,0.96)' } }}
       />
     </section>
-  );
-}
-
-function GalleryTile({
-  photo,
-  className,
-  onClick,
-}: {
-  photo: { src: string; alt: string };
-  className: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`group relative overflow-hidden rounded-ui ${className}`}
-      aria-label={`Agrandir : ${photo.alt}`}
-    >
-      <Image
-        src={photo.src}
-        alt={photo.alt}
-        fill
-        sizes="(max-width: 768px) 50vw, 33vw"
-        className="object-cover brightness-[0.92] transition-all duration-700 group-hover:scale-[1.04] group-hover:brightness-100"
-      />
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-ink/80 to-transparent px-4 pb-3 pt-10 text-left text-xs text-cream/90 transition-transform duration-500 group-hover:translate-y-0">
-        {photo.alt}
-      </span>
-    </button>
   );
 }

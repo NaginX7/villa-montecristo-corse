@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { villaData } from '@/lib/content';
 import { useBooking } from './BookingContext';
+import { COMMERCIAL_PAGES } from '@/lib/commercial-pages';
 
 // Mêmes liens que le header : des pages du site, pas des ancres de section
 // (qui ne mèneraient nulle part depuis un article ou la page contact).
@@ -20,7 +21,7 @@ export function Footer() {
   return (
     <footer className="bg-ink text-cream">
       <div className="mx-auto max-w-container px-5 py-20 sm:px-8">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-4">
               <Image
@@ -62,6 +63,24 @@ export function Footer() {
               ))}
             </ul>
           </div>
+
+          {COMMERCIAL_PAGES.length > 0 && (
+            <div>
+              <p className="eyebrow text-cream/50">Nos séjours</p>
+              <ul className="mt-5 space-y-3">
+                {COMMERCIAL_PAGES.map((p) => (
+                  <li key={p.path}>
+                    <Link
+                      href={p.path}
+                      className="text-sm text-cream/75 transition-colors hover:text-terracotta"
+                    >
+                      {p.navLabel}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div>
             <p className="eyebrow text-cream/50">Contact</p>

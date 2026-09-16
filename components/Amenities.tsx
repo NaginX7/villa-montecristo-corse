@@ -1,8 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { villaData } from '@/lib/content';
 import { Reveal } from './Reveal';
-import { AmenityIcon } from './AmenityIcon';
+import { AmenityGrid } from './AmenityGrid';
+import { COMMERCIAL_PAGES } from '@/lib/commercial-pages';
+
+const poolPage = COMMERCIAL_PAGES.find((p) => p.path.includes('piscine'));
 
 export function Amenities() {
   return (
@@ -19,23 +23,21 @@ export function Amenities() {
           </Reveal>
         </div>
 
-        <div className="mt-16 grid grid-cols-2 gap-px overflow-hidden border border-ink/10 bg-ink/10 lg:grid-cols-4">
-          {villaData.amenities.map((a, i) => (
-            <Reveal
-              key={a.name}
-              index={i % 4}
-              className="group h-full bg-sand transition-colors duration-300 hover:bg-cream"
-            >
-              <div className="flex h-full flex-col p-6 sm:p-8">
-                <span className="text-terracotta">
-                  <AmenityIcon name={a.icon} />
-                </span>
-                <h3 className="mt-5 font-serif text-2xl text-ink">{a.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-mid">{a.desc}</p>
-              </div>
-            </Reveal>
-          ))}
+        <div className="mt-16">
+          <AmenityGrid items={villaData.amenities} />
         </div>
+
+        {poolPage && (
+          <Reveal index={2}>
+            <Link
+              href={poolPage.path}
+              className="mt-8 inline-flex items-center gap-2 text-sm font-medium tracking-wide text-terracotta transition-colors hover:text-terracotta-dark"
+            >
+              Tout savoir sur la piscine chauffée
+              <span aria-hidden>→</span>
+            </Link>
+          </Reveal>
+        )}
       </div>
     </section>
   );

@@ -3,10 +3,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useBooking } from './BookingContext';
 import { villaData } from '@/lib/content';
 import { SECTION_LINKS } from '@/lib/home-nav';
+import { COMMERCIAL_PAGES } from '@/lib/commercial-pages';
 
 export function Nav() {
   const { openBooking } = useBooking();
@@ -52,6 +53,7 @@ export function Nav() {
         )}
 
         <div className="flex items-center gap-4 sm:gap-6">
+          <SejoursMenu />
           {/* Les ancres des sections vivent désormais dans la table des matières
               flottante (HomeToc). Le header pointe vers le blog. */}
           <Link
@@ -115,6 +117,26 @@ export function Nav() {
                   </a>
                 </li>
               ))}
+            {COMMERCIAL_PAGES.length > 0 && (
+              <li>
+                <p className="pt-3 text-xs uppercase tracking-[0.14em] text-stone">
+                  Séjours
+                </p>
+                <ul>
+                  {COMMERCIAL_PAGES.map((p) => (
+                    <li key={p.path}>
+                      <Link
+                        href={p.path}
+                        onClick={() => setMenuOpen(false)}
+                        className="block py-3 text-base text-ink-mid"
+                      >
+                        {p.navLabel}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            )}
             <li>
               <Link
                 href="/decouvrir-la-region"
@@ -158,6 +180,75 @@ export function Nav() {
         </div>
       )}
     </header>
+  );
+}
+
+/** Menu déroulant « Séjours » du header (desktop uniquement — la version
+ *  mobile liste les mêmes liens à plat dans le menu déplié). Ouverture au
+ *  clic (pas au survol, pour rester utilisable au clavier et au tactile) ;
+ *  se ferme au clic extérieur ou à l'échappement. */
+function SejoursMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onClickOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  if (COMMERCIAL_PAGES.length === 0) return null;
+
+  return (
+    <div ref={ref} className="relative hidden lg:block">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center gap-1.5 text-sm tracking-wide text-ink-mid transition-colors hover:text-terracotta"
+      >
+        Séjours
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          aria-hidden
+        >
+          <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      {open && (
+        <ul className="absolute left-1/2 top-full mt-3 w-64 -translate-x-1/2 rounded-ui border border-ink/10 bg-cream py-2 shadow-lg">
+          {COMMERCIAL_PAGES.map((p) => (
+            <li key={p.path}>
+              <Link
+                href={p.path}
+                onClick={() => setOpen(false)}
+                className="block px-4 py-2.5 text-sm text-ink-mid transition-colors hover:bg-sand hover:text-terracotta"
+              >
+                {p.navLabel}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

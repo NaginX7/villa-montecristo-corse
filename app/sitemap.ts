@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { listPublishedArticles } from '@/lib/db/articles';
+import { COMMERCIAL_PAGES } from '@/lib/commercial-pages';
 
 // Le sitemap liste les articles publiés : il se construit donc à la demande.
 // Pré-généré au build, il figerait la liste — et la lecture Neon en `no-store`
@@ -23,6 +24,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
+    // Pages commerciales : intention de réservation, priorité proche de l'accueil.
+    ...COMMERCIAL_PAGES.map((p) => ({
+      url: `${base}${p.path}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    })),
     {
       url: `${base}/contact`,
       lastModified: new Date(),

@@ -206,3 +206,27 @@ export function sanitizeBlocks(input: unknown): Block[] {
 export function slugify(text: string): string {
   return slugifyHeading(text).slice(0, 120);
 }
+
+/** Sélectionne, parmi les articles publiés, ceux les plus pertinents pour une
+ *  page (recherche de mots-clés dans le titre, la catégorie et l'accroche),
+ *  en repli sur les plus récents si aucun ne correspond. Utilisé pour le
+ *  maillage interne des pages commerciales : les slugs vivent en base, pas
+ *  dans le code, donc on ne les cite jamais en dur. */
+export function pickRelatedArticles(
+  articles: Article[],
+  keywords: string[],
+  limit: number
+): Article[] {
+  const normalize = (s: string) =>
+    s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const needles = keywords.map(normalize);
+
+  const scored = articles.map((article) => {
+    const haystack = normalize(`${article.title} ${article.category} ${article.excerpt}`);
+    const score = needles.filter((k) => haystack.includes(k)).length;
+    return { article, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map((s) => s.article);
+}
