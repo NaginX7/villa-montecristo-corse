@@ -310,7 +310,7 @@ export const villaData = {
         alt: 'Bains de soleil au bord de la piscine entourée de haies et d’arbres',
       },
       {
-        src: '/images/piscine-nuit-bougies.png',
+        src: '/images/piscine-nuit-bougies.jpg',
         alt: 'Piscine privée chauffée illuminée aux bougies à la tombée de la nuit sous un ciel étoilé, à la Villa Monte-Cristo',
       },
       {
