@@ -18,12 +18,12 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://villa-montecristo-corse.fr';
 
 export const metadata: Metadata = {
-  title: 'Location villa en Corse avec animaux acceptés – Monte-Cristo',
+  title: 'Villa Corse avec chien : animaux acceptés',
   description:
-    'Villa Monte-Cristo, Talasani (Haute-Corse) : jardin clos de 10 ares, maison de plain-pied, animaux bienvenus. Piscine chauffée. Réservation directe.',
+    'Location villa en Corse avec chien et animaux acceptés : jardin clos de 10 ares, maison de plain-pied, piscine chauffée. Réservation directe, sans commission.',
   alternates: { canonical: PATH },
   openGraph: {
-    title: 'Location villa en Corse avec animaux acceptés',
+    title: 'Location villa en Corse avec chien et animaux acceptés',
     description:
       'Jardin clos de 10 ares, maison de plain-pied, animaux bienvenus. Piscine chauffée, réservation directe sans commission.',
     url: `${siteUrl}${PATH}`,
@@ -178,12 +178,12 @@ export default async function AnimauxAcceptesPage() {
             <p className="eyebrow text-terracotta">Talasani · Haute-Corse</p>
             <h1 className="mt-4 font-serif text-4xl leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
               Location villa en Corse avec{' '}
-              <em className="italic text-terracotta">animaux acceptés</em>
+              <em className="italic text-terracotta">chien et animaux acceptés</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-mid">
               Un jardin entièrement clos de 10 ares, une maison de plain-pied et un
               accueil sur place par les propriétaires : de quoi partir sereinement en
-              vacances avec votre animal.
+              vacances avec votre chien.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <OpenBookingButton className="btn-primary">
@@ -262,9 +262,9 @@ export default async function AnimauxAcceptesPage() {
           <PhotoGrid photos={GALLERY} />
 
           <div>
-            <p className="eyebrow text-terracotta">Pour la liberté de votre animal</p>
+            <p className="eyebrow text-terracotta">Pour la liberté de votre chien</p>
             <h2 className="mt-4 font-serif text-3xl leading-tight text-ink sm:text-4xl">
-              Un jardin clos de 10 ares, une maison de plain-pied
+              Un jardin clos de 10 ares, idéal avec un chien
             </h2>
             <p className="mt-5 leading-[1.75] text-ink-mid">
               Le jardin est fermé sur tout son pourtour : c’est le premier critère à

@@ -18,12 +18,12 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://villa-montecristo-corse.fr';
 
 export const metadata: Metadata = {
-  title: 'Villa en Corse pour 10 à 11 personnes – Villa Monte-Cristo',
+  title: 'Location villa Corse en famille, 11 personnes',
   description:
-    'Villa Monte-Cristo, Talasani (Haute-Corse) : 4 chambres de plain-pied pour 11 voyageurs, jardin clos, piscine chauffée. Idéale entre familles ou amis.',
+    'Location de villa en famille en Corse : 4 chambres pour 11 personnes, jardin clos, piscine chauffée. Idéale à plusieurs familles. Réservation directe.',
   alternates: { canonical: PATH },
   openGraph: {
-    title: 'Villa en Corse pour 10 à 11 personnes',
+    title: 'Location villa Corse pour 10 à 11 personnes, en famille',
     description:
       '4 chambres de plain-pied pour 11 voyageurs, jardin clos de 10 ares, piscine chauffée. Réservation directe, sans commission.',
     url: `${siteUrl}${PATH}`,
@@ -191,13 +191,13 @@ export default async function GrandeCapacitePage() {
           <div>
             <p className="eyebrow text-terracotta">Talasani · Haute-Corse</p>
             <h1 className="mt-4 font-serif text-4xl leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
-              Villa en Corse pour{' '}
+              Location villa en Corse pour{' '}
               <em className="italic text-terracotta">10 à 11 personnes</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-mid">
               Une maison de plain-pied de 140 m², quatre chambres et un jardin clos de
-              10 ares : pensée pour accueillir confortablement plusieurs familles ou un
-              grand groupe d’amis.
+              10 ares : idéale en location à plusieurs familles ou pour un grand
+              groupe d’amis.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <OpenBookingButton className="btn-primary">
@@ -281,7 +281,7 @@ export default async function GrandeCapacitePage() {
           <div>
             <p className="eyebrow text-terracotta">Espaces et couchages</p>
             <h2 className="mt-4 font-serif text-3xl leading-tight text-ink sm:text-4xl">
-              Quatre chambres, jusqu’à onze voyageurs
+              Quatre chambres, jusqu’à 11 voyageurs
             </h2>
             <p className="mt-5 leading-[1.75] text-ink-mid">
               Trois chambres disposent chacune d’un lit double. La quatrième, pensée

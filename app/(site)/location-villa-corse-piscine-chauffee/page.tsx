@@ -18,12 +18,12 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://villa-montecristo-corse.fr';
 
 export const metadata: Metadata = {
-  title: 'Villa avec piscine chauffée en Corse – Villa Monte-Cristo',
+  title: 'Location villa Corse, piscine chauffée – Monte-Cristo',
   description:
-    'Villa Monte-Cristo, Talasani (Haute-Corse) : piscine privée chauffée de mai à septembre, jardin clos, plage à 500 m. Réservation directe, sans commission.',
+    "Location directe d'une villa avec piscine privée chauffée (mai-septembre) à Talasani, Haute-Corse : jardin clos de 10 ares, plage à 500 m. Sans commission.",
   alternates: { canonical: PATH },
   openGraph: {
-    title: 'Villa avec piscine chauffée en Corse',
+    title: 'Location villa Corse avec piscine privée chauffée',
     description:
       'Piscine privée chauffée de mai à septembre, jardin clos de 10 ares, plage à 500 m à pied. Réservation directe, sans commission.',
     url: `${siteUrl}${PATH}`,

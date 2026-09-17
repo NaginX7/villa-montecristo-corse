@@ -18,12 +18,12 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://villa-montecristo-corse.fr';
 
 export const metadata: Metadata = {
-  title: 'Location vacances à Moriani-Plage, Costa Verde – Villa Monte-Cristo',
+  title: 'Location villa bord de mer Moriani – Monte-Cristo',
   description:
-    'Villa Monte-Cristo, Talasani (Haute-Corse) : à 500 m à pied de la plage de Moriani, sur la Costa Verde. Piscine chauffée, jardin clos. Réservation directe.',
+    'Location de vacances en bord de mer à Moriani-Plage, Costa Verde (Haute-Corse) : villa avec piscine chauffée, à 500 m à pied de la plage. Sans commission.',
   alternates: { canonical: PATH },
   openGraph: {
-    title: 'Location de vacances à Moriani-Plage, Costa Verde',
+    title: 'Location villa en bord de mer à Moriani-Plage, Costa Verde',
     description:
       'À 500 m à pied de la plage de Moriani, sur la Costa Verde en Haute-Corse. Piscine chauffée, jardin clos. Réservation directe, sans commission.',
     url: `${siteUrl}${PATH}`,
@@ -200,13 +200,13 @@ export default async function MorianiPlagePage() {
           <div>
             <p className="eyebrow text-terracotta">Talasani · Costa Verde</p>
             <h1 className="mt-4 font-serif text-4xl leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
-              Location de vacances à{' '}
+              Location en bord de mer à{' '}
               <em className="italic text-terracotta">Moriani-Plage</em>, Costa Verde
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-mid">
-              Villa de plain-pied pour 11 voyageurs à Talasani, en Haute-Corse : la
-              plage de Moriani est à 500 mètres à pied, et la piscine privée est
-              chauffée de mai à septembre.
+              Villa de plain-pied pour 11 voyageurs à Talasani, en Haute-Corse : à deux
+              pas de la mer, avec la plage de Moriani à 500 mètres à pied, et la
+              piscine privée chauffée de mai à septembre.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <OpenBookingButton className="btn-primary">
@@ -288,9 +288,9 @@ export default async function MorianiPlagePage() {
           <PhotoGrid photos={GALLERY} />
 
           <div>
-            <p className="eyebrow text-terracotta">À deux pas de la mer</p>
+            <p className="eyebrow text-terracotta">Un séjour en bord de mer</p>
             <h2 className="mt-4 font-serif text-3xl leading-tight text-ink sm:text-4xl">
-              À 500 mètres de la plage de Moriani
+              À 500 mètres de la plage de Moriani, en bord de mer
             </h2>
             <p className="mt-5 leading-[1.75] text-ink-mid">
               La plage de Moriani se rejoint à pied par le chemin du hameau, sans
