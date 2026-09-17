@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { villaData } from '@/lib/content';
 import { getPricingConfig } from '@/lib/db/settings';
 import { listPublishedArticles } from '@/lib/db/articles';
@@ -11,6 +10,7 @@ import { PhotoGrid } from '@/components/PhotoGrid';
 import { FaqAccordion } from '@/components/blog/FaqAccordion';
 import { OpenBookingButton } from '@/components/OpenBookingButton';
 import { RelatedOffers } from '@/components/commercial/RelatedOffers';
+import { RelatedArticles } from '@/components/commercial/RelatedArticles';
 import { Footer } from '@/components/Footer';
 
 const PATH = '/location-villa-corse-piscine-chauffee';
@@ -464,23 +464,7 @@ export default async function PiscineChaufeePage() {
               Séjourner sur la côte orientale, c’est pouvoir rayonner dans toute la
               Haute-Corse. Nos guides détaillés pour préparer votre séjour.
             </p>
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
-              {related.map((a) => (
-                <Link
-                  key={a.slug}
-                  href={`/blog/${a.slug}`}
-                  className="group rounded-ui border border-ink/10 bg-sand p-6 transition-colors hover:bg-sand-dark sm:p-8"
-                >
-                  <p className="eyebrow text-stone">{a.category}</p>
-                  <p className="mt-2 font-serif text-2xl text-ink transition-colors group-hover:text-terracotta">
-                    {a.title}
-                  </p>
-                  <p className="mt-3 text-sm font-medium text-terracotta">
-                    Lire le guide →
-                  </p>
-                </Link>
-              ))}
-            </div>
+            <RelatedArticles articles={related} />
           </div>
         </section>
       )}

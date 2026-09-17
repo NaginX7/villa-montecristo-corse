@@ -1,27 +1,19 @@
-import Link from 'next/link';
+import { ArticleCard } from '@/components/blog/ArticleCard';
 import type { Article } from '@/lib/blog';
 
 /** Maillage vers 2-3 articles du blog, choisis par l'appelant (voir
- *  `pickRelatedArticles`). Même habillage que le bloc « Poursuivez la
- *  lecture » des articles, pour rester cohérent visuellement. */
+ *  `pickRelatedArticles`). Réutilise `ArticleCard` telle qu'affichée sur
+ *  l'accueil (image, catégorie, date, temps de lecture, accroche) plutôt
+ *  qu'une simple carte texte — même habillage que la grappe de contenu
+ *  de la page d'accueil et de « Découvrir la région ». */
 export function RelatedArticles({ articles }: { articles: Article[] }) {
   if (articles.length === 0) return null;
 
   return (
-    <section className="mt-14">
-      <h2 className="eyebrow text-terracotta">Pour préparer votre séjour</h2>
-      <ul className="mt-5 space-y-5">
-        {articles.map((a) => (
-          <li key={a.slug}>
-            <Link href={`/blog/${a.slug}`} className="group block">
-              <p className="eyebrow text-stone">{a.category}</p>
-              <p className="mt-1 font-serif text-xl leading-snug text-ink transition-colors group-hover:text-terracotta">
-                {a.title}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className="mt-10 grid grid-cols-1 gap-10 sm:grid-cols-3">
+      {articles.map((a) => (
+        <ArticleCard key={a.slug} post={a} headingLevel={3} />
+      ))}
+    </div>
   );
 }
