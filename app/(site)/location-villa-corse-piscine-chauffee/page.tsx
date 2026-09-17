@@ -355,8 +355,11 @@ export default async function PiscineChaufeePage() {
           </p>
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {CHAMBRES.map((c) => (
-              <div key={c.title} className="rounded-ui border border-ink/10 bg-sand p-6">
-                <h3 className="font-serif text-xl text-ink">{c.title}</h3>
+              <div
+                key={c.title}
+                className="rounded-ui border border-ink/10 bg-sand p-6 sm:p-8"
+              >
+                <h3 className="font-serif text-2xl text-ink">{c.title}</h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-ink-mid">{c.text}</p>
               </div>
             ))}
@@ -373,8 +376,11 @@ export default async function PiscineChaufeePage() {
           </h2>
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
             {EQUIPEMENTS.map((e) => (
-              <div key={e.title} className="rounded-ui border border-ink/10 bg-cream p-6">
-                <h3 className="font-serif text-lg text-ink">{e.title}</h3>
+              <div
+                key={e.title}
+                className="rounded-ui border border-ink/10 bg-cream p-6 sm:p-8"
+              >
+                <h3 className="font-serif text-2xl text-ink">{e.title}</h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-ink-mid">{e.text}</p>
               </div>
             ))}
@@ -409,7 +415,7 @@ export default async function PiscineChaufeePage() {
             </ul>
           </div>
 
-          <div className="relative aspect-square overflow-hidden rounded-ui border border-ink/10 lg:aspect-[4/5]">
+          <div className="relative aspect-square overflow-hidden rounded-ui border border-ink/10 shadow-sm lg:aspect-[4/5]">
             <iframe
               title={`Carte de localisation de la ${villaData.name} à ${villaData.city}`}
               src={`https://maps.google.com/maps?cid=${villaData.googleCid}&z=12&output=embed`}
@@ -436,9 +442,9 @@ export default async function PiscineChaufeePage() {
           </p>
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {SAISONS.map((s) => (
-              <div key={s.title} className="rounded-ui bg-cream p-6">
+              <div key={s.title} className="rounded-ui bg-cream p-6 sm:p-8">
                 <p className="eyebrow text-terracotta">{s.eyebrow}</p>
-                <h3 className="mt-2 font-serif text-xl text-ink">{s.title}</h3>
+                <h3 className="mt-2 font-serif text-2xl text-ink">{s.title}</h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-ink-mid">{s.text}</p>
               </div>
             ))}
@@ -463,10 +469,10 @@ export default async function PiscineChaufeePage() {
                 <Link
                   key={a.slug}
                   href={`/blog/${a.slug}`}
-                  className="group rounded-ui border border-ink/10 bg-sand p-6 transition-colors hover:bg-sand-dark"
+                  className="group rounded-ui border border-ink/10 bg-sand p-6 transition-colors hover:bg-sand-dark sm:p-8"
                 >
                   <p className="eyebrow text-stone">{a.category}</p>
-                  <p className="mt-2 font-serif text-lg text-ink transition-colors group-hover:text-terracotta">
+                  <p className="mt-2 font-serif text-2xl text-ink transition-colors group-hover:text-terracotta">
                     {a.title}
                   </p>
                   <p className="mt-3 text-sm font-medium text-terracotta">
@@ -489,16 +495,34 @@ export default async function PiscineChaufeePage() {
             </h2>
             <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
               {REVIEWS.map((r) => (
-                <div key={r.author} className="rounded-ui bg-cream p-7">
-                  <p className="text-terracotta" aria-hidden>
+                <figure
+                  key={r.author}
+                  className="relative flex h-full flex-col rounded-ui bg-cream p-8"
+                >
+                  <span
+                    className="pointer-events-none absolute right-6 top-2 font-serif text-7xl leading-none text-terracotta/30"
+                    aria-hidden
+                  >
+                    ”
+                  </span>
+                  <span className="text-terracotta" aria-hidden>
                     ★★★★★
-                  </p>
-                  <p className="mt-3 font-serif text-lg italic leading-relaxed text-ink">
-                    « {r.text} »
-                  </p>
-                  <p className="mt-4 text-sm font-medium text-ink">{r.author}</p>
-                  <p className="text-sm text-stone">{r.origin}</p>
-                </div>
+                  </span>
+                  <blockquote className="mt-4 flex-1 font-serif text-xl italic leading-relaxed text-ink-mid">
+                    {r.text}
+                  </blockquote>
+                  <figcaption className="mt-6 flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-terracotta text-sm font-medium text-cream">
+                      {r.initials}
+                    </span>
+                    <span>
+                      <span className="block text-sm font-medium text-ink">
+                        {r.author}
+                      </span>
+                      <span className="block text-xs text-stone">{r.origin}</span>
+                    </span>
+                  </figcaption>
+                </figure>
               ))}
             </div>
           </div>
@@ -514,7 +538,7 @@ export default async function PiscineChaufeePage() {
           </h2>
 
           <div className="mt-10 border-t border-ink/10">
-            <div className="flex items-center gap-4 border-b border-ink/10 py-4 text-xs font-medium uppercase tracking-[0.12em] text-stone">
+            <div className="flex items-center gap-4 border-b border-ink/10 py-4 text-xs font-medium uppercase tracking-[0.14em] text-stone">
               <p className="flex-1">Période</p>
               <p className="w-32 text-right">Nuitée</p>
               <p className="w-40 text-right">
@@ -542,9 +566,9 @@ export default async function PiscineChaufeePage() {
             frais de service ne s’ajoutent.
           </p>
 
-          <div className="mt-14 flex flex-col items-start gap-8 rounded-ui bg-maquis p-8 text-cream sm:flex-row sm:items-center sm:justify-between sm:p-12">
+          <div className="mt-14 flex flex-col items-start gap-8 rounded-ui bg-maquis p-8 text-cream sm:flex-row sm:items-center sm:justify-between sm:p-10">
             <div className="max-w-lg">
-              <p className="eyebrow text-cream/65">Réservation en direct</p>
+              <p className="eyebrow text-gold">Réservation en direct</p>
               <h3 className="mt-3 font-serif text-3xl">Le meilleur prix, garanti</h3>
               <p className="mt-3 leading-relaxed text-cream/75">
                 En réservant directement auprès des propriétaires, vous ne payez ni
@@ -557,7 +581,7 @@ export default async function PiscineChaufeePage() {
                 {formatEuro(priceFrom(pricing))}
                 <span className="ml-2 text-base text-cream/60">/ nuit</span>
               </p>
-              <OpenBookingButton className="btn-primary bg-terracotta">
+              <OpenBookingButton className="btn-primary">
                 Demander mes dates
               </OpenBookingButton>
               <p className="text-xs text-cream/55">Réponse sous 2 h · Sans engagement</p>
