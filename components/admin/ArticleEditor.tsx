@@ -47,6 +47,33 @@ function RichTextArea({
     });
   };
 
+  // Transforme la sélection en lien `[ancre](/lien)`. Demande l'URL via une
+  // invite plutôt qu'un champ dédié : c'est un geste rare dans un article, pas
+  // de quoi justifier un contrôle supplémentaire à côté de B / I / S.
+  const wrapLink = () => {
+    const ta = ref.current;
+    if (!ta) return;
+    const s = ta.selectionStart;
+    const e = ta.selectionEnd;
+    const sel = value.slice(s, e);
+    if (!sel.trim()) {
+      window.alert('Sélectionnez d’abord le texte qui servira d’ancre au lien.');
+      return;
+    }
+    const href = window.prompt(
+      'Lien vers (ex. /blog/mon-article ou /villa-corse-grande-capacite) :',
+      '/blog/'
+    );
+    if (!href || !href.trim()) return;
+    const markup = `[${sel}](${href.trim()})`;
+    const next = value.slice(0, s) + markup + value.slice(e);
+    onChange(next);
+    requestAnimationFrame(() => {
+      ta.focus();
+      ta.setSelectionRange(s + markup.length, s + markup.length);
+    });
+  };
+
   const tools: { label: string; marker: string; className: string; title: string }[] = [
     { label: 'B', marker: '**', className: 'font-bold', title: 'Gras' },
     { label: 'I', marker: '*', className: 'italic', title: 'Italique' },
@@ -67,6 +94,14 @@ function RichTextArea({
             {t.label}
           </button>
         ))}
+        <button
+          type="button"
+          title="Lien"
+          onClick={wrapLink}
+          className="h-7 w-7 rounded-ui border border-ink/15 text-sm text-ink-mid underline underline-offset-2 transition-colors hover:border-terracotta hover:text-terracotta"
+        >
+          L
+        </button>
       </div>
       <textarea
         ref={ref}
@@ -476,7 +511,8 @@ export function ArticleEditor({ article }: { article: Article }) {
           Les blocs « Titre » composent automatiquement le sommaire. Dans un texte,
           sélectionnez un mot puis <strong className="font-semibold">B</strong> /{' '}
           <em className="italic">I</em> / <u>S</u> pour le mettre en gras, italique ou
-          souligné. La FAQ apparaît en résultat enrichi sur Google.
+          souligné, ou <u>L</u> pour en faire un lien. La FAQ apparaît en résultat
+          enrichi sur Google.
         </p>
 
         <div className="mt-6 space-y-4">
