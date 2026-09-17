@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import {
   buildToc,
@@ -8,10 +9,63 @@ import {
   type Article,
   type Block,
 } from '@/lib/blog';
+import { getArticleConversions, type ConversionInsert } from '@/lib/blog-conversion';
 import { renderRichText } from '@/lib/richtext';
 import { ImageSlot } from './ImageSlot';
 import { BookingAside } from './BookingAside';
 import { FaqAccordion } from './FaqAccordion';
+import { ArticleCta } from './ArticleCta';
+import { NearbyStay } from './NearbyStay';
+
+function ConversionInsertBlock({ insert }: { insert: ConversionInsert }) {
+  if (insert.kind === 'nearbyStay') {
+    return (
+      <NearbyStay
+        description={insert.description}
+        href={insert.href}
+        linkLabel={insert.linkLabel}
+      />
+    );
+  }
+  return (
+    <ArticleCta
+      title={insert.title}
+      text={insert.text}
+      href={insert.href}
+      linkLabel={insert.linkLabel}
+    />
+  );
+}
+
+/** Répartit les encarts de conversion sur les titres de section de
+ *  l'article : chaque encart vise le titre le plus proche de sa fraction
+ *  cible (après le premier, pour ne jamais s'intercaler avant toute
+ *  section), afin de toujours tomber sur une rupture naturelle plutôt qu'au
+ *  milieu d'un développement. Sans titre disponible après le premier,
+ *  l'article ne reçoit aucun encart plutôt qu'un placement arbitraire. */
+function groupConversionsByBlockIndex(
+  blocks: Block[],
+  inserts: ConversionInsert[]
+): Map<number, ConversionInsert[]> {
+  const headingIndices = blocks.reduce<number[]>((acc, block, i) => {
+    if (block.type === 'heading' && i > 0) acc.push(i);
+    return acc;
+  }, []);
+
+  const byIndex = new Map<number, ConversionInsert[]>();
+  if (headingIndices.length === 0) return byIndex;
+
+  for (const insert of inserts) {
+    const target = blocks.length * insert.afterFraction;
+    const index =
+      headingIndices.find((i) => i >= target) ?? headingIndices[headingIndices.length - 1];
+    const list = byIndex.get(index) ?? [];
+    list.push(insert);
+    byIndex.set(index, list);
+  }
+
+  return byIndex;
+}
 
 function BlockContent({ block, anchor }: { block: Block; anchor: string }) {
   switch (block.type) {
@@ -85,6 +139,10 @@ export function ArticleTemplate({
   const minutes = readingMinutes(article.blocks);
   const { toc, anchors } = buildToc(article.blocks);
   const dateShown = article.publishedAt ?? article.createdAt;
+  const conversionsByIndex = groupConversionsByBlockIndex(
+    article.blocks,
+    getArticleConversions(article.slug)
+  );
 
   return (
     <article className="bg-cream pb-24 pt-28 sm:pt-32">
@@ -157,7 +215,12 @@ export function ArticleTemplate({
           )}
 
           {article.blocks.map((block, i) => (
-            <BlockContent key={i} block={block} anchor={anchors[i] ?? ''} />
+            <Fragment key={i}>
+              {conversionsByIndex.get(i)?.map((insert, j) => (
+                <ConversionInsertBlock key={j} insert={insert} />
+              ))}
+              <BlockContent block={block} anchor={anchors[i] ?? ''} />
+            </Fragment>
           ))}
 
           <hr className="mt-16 border-ink/10" />
