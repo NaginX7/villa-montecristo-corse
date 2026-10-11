@@ -32,15 +32,17 @@ export function About() {
               Nichée au bout d’une impasse dans un paisible hameau de la Costa Verde, la{' '}
               {villaData.name} est une maison de plain-pied entièrement climatisée,
               ouverte sur un jardin clos de 10 ares et sa piscine privée chauffée. La
-              mer et la plage de Moriani sont à 500 mètres, accessibles à pied.
+              mer et la plage sont à 500 mètres, accessibles à pied.
             </p>
           </Reveal>
           <Reveal index={3}>
             <p className="mt-4 max-w-lg leading-relaxed text-ink-mid">
               Pensée pour les familles et les groupes d’amis, elle accueille jusqu’à{' '}
-              {villaData.maxGuests} voyageurs dans {villaData.bedrooms} chambres. Idéalement
-              située sur l’axe nord-sud de l’île, elle rayonne aussi bien vers Bastia et
-              le Cap Corse que vers la Castagniccia et le sud.
+              {villaData.maxGuests} voyageurs dans {villaData.bedrooms} chambres dont une
+              chambre dortoir pour les enfants. Idéalement située sur l’axe nord-sud de
+              l’île, elle rayonne aussi bien vers Bastia, le Cap Corse et Saint-Florent
+              que vers la Castagniccia ou le sud de l’île avec l’incontournable Bonifacio
+              ou encore Porto-Vecchio et ses plages de carte postale.
             </p>
           </Reveal>
 
