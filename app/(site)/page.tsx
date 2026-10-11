@@ -12,7 +12,7 @@ import { HomeToc } from '@/components/HomeToc';
 import { Footer } from '@/components/Footer';
 import { StickyCtaButton } from '@/components/StickyCtaButton';
 import { getPricingConfig } from '@/lib/db/settings';
-import { openSeasonLabel, priceFrom } from '@/lib/pricing';
+import { priceFrom } from '@/lib/pricing';
 import { homeFaqJsonLd } from '@/lib/home-faq';
 
 // Rendue à la demande, pour lire les tarifs en vigueur.
@@ -34,7 +34,7 @@ export default async function HomePage() {
   return (
     <main>
       <HomeToc />
-      <Hero priceFrom={priceFrom(pricing)} seasonLabel={openSeasonLabel(pricing)} />
+      <Hero priceFrom={priceFrom(pricing)} />
       <About />
       <Amenities />
       <Gallery />

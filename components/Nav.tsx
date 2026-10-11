@@ -25,10 +25,8 @@ export function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 backdrop-blur-md transition-colors duration-300 ${
-        scrolled
-          ? 'border-b border-ink/10 bg-cream/85'
-          : 'border-b border-transparent bg-cream/40'
+      className={`fixed inset-x-0 top-0 z-50 bg-cream transition-colors duration-300 ${
+        scrolled ? 'border-b border-ink/10' : 'border-b border-transparent'
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-container items-center justify-between px-5 sm:h-[72px] sm:px-8">
@@ -101,7 +99,7 @@ export function Nav() {
       </nav>
 
       {menuOpen && (
-        <div className="border-t border-ink/10 bg-cream/95 backdrop-blur-md lg:hidden">
+        <div className="border-t border-ink/10 bg-cream lg:hidden">
           <ul className="mx-auto flex max-w-container flex-col px-5 py-3">
             {/* Sur mobile, faute de TOC flottante, les ancres restent dans le
                 menu — mais uniquement sur la page d'accueil, où elles pointent. */}

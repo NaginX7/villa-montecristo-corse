@@ -4,19 +4,20 @@ import { formatEuro } from '@/lib/pricing';
 import { BookingBar } from './BookingBar';
 import { HeroPhotos } from './HeroPhotos';
 
-export function Hero({
-  priceFrom,
-  seasonLabel,
-}: {
-  priceFrom: number;
-  seasonLabel: string;
-}) {
+export function Hero({ priceFrom }: { priceFrom: number }) {
   const badges = [
-    villaData.location,
+    // Libellé local de la colonne gauche du hero : volontairement distinct de
+    // villaData.location (Talasani), qui reste la commune de rattachement
+    // utilisée pour les données structurées et les autres pages.
+    'Figaretto, Haute-Corse',
     `${villaData.maxGuests} voyageurs · ${villaData.bedrooms} chambres`,
     'Plage à 500 m',
     `★ ${villaData.rating.toFixed(2).replace('.', ',')} (${villaData.reviewCount} avis)`,
-    `Ouvert ${seasonLabel}`,
+    // Choix marketing assumé, indépendant du calendrier de tarifs réel
+    // (lib/pricing.ts) qui ne couvre encore que mai-novembre : à ne
+    // resynchroniser avec openSeasonLabel() que lorsque les mois d'hiver
+    // seront réellement ouverts à la réservation.
+    'Ouvert toute l’année',
   ];
 
   // Photo de fond (en overlay ténu) de la colonne gauche : figée, elle sert de
@@ -46,7 +47,7 @@ export function Hero({
         <div className="absolute inset-0 bg-maquis/40" aria-hidden />
 
         <div className="relative z-10 max-w-xl">
-          <p className="eyebrow text-gold">Haute-Corse · Talasani · Costa Verde</p>
+          <p className="eyebrow text-gold">Haute-Corse · Figaretto · Costa Verde</p>
 
           <h1 className="mt-5 font-serif text-5xl leading-[1.05] text-cream sm:text-6xl lg:text-7xl">
             Votre villa en Corse, <em className="italic text-gold">piscine privée</em>{' '}
