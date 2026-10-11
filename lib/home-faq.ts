@@ -13,11 +13,11 @@ export type HomeFaqItem = {
 export const HOME_FAQ: HomeFaqItem[] = [
   {
     q: 'Où se situe exactement la Villa Monte-Cristo ?',
-    a: 'La villa se trouve à Talasani, en Haute-Corse, au cœur de la Costa Verde, sur la côte est de l’île. Elle est nichée au bout d’une impasse dans un hameau calme. La plage de Moriani est à 500 mètres, accessible à pied par le chemin du hameau, et Moriani-Plage (commerces, restaurants, marché) est à 5 minutes en voiture. L’aéroport de Bastia-Poretta est à environ 25 minutes.',
+    a: 'La villa se trouve à Figaretto, en Haute-Corse, au cœur de la Costa Verde, sur la côte est de l’île. Elle est nichée au bout d’une impasse dans un hameau calme. La plage de Moriani est à 500 mètres, accessible à pied par le chemin du hameau, et Moriani-Plage (commerces, restaurants, marché) est à 5 minutes en voiture. L’aéroport de Bastia-Poretta est à environ 25 minutes.',
   },
   {
     q: 'La piscine est-elle vraiment chauffée ?',
-    a: 'Oui. La piscine privée est chauffée de mai à septembre et se trouve dans un jardin entièrement clos de 10 ares, avec terrasse et transats. Plusieurs voyageurs l’ont utilisée dès la fin avril lors de séjours en début de saison.',
+    a: 'Oui. La piscine privée est chauffée de mai à septembre (et au-delà en option) et se trouve dans un jardin entièrement clos de 10 ares, avec terrasse et transats.',
   },
   {
     q: 'Combien de personnes la villa peut-elle accueillir ?',
@@ -25,7 +25,7 @@ export const HOME_FAQ: HomeFaqItem[] = [
   },
   {
     q: 'Les animaux de compagnie sont-ils acceptés ?',
-    a: 'Oui, les animaux sont les bienvenus à la Villa Monte-Cristo. Le jardin étant entièrement clos, la villa se prête bien aux séjours avec un chien. Merci simplement de nous le signaler au moment de la réservation.',
+    a: 'Oui, les petits chiens de compagnie jusqu’à 10 kg sont acceptés sur demande préalable obligatoire. Le jardin étant entièrement clos, la villa se prête bien aux séjours avec vos amis à 4 pattes.',
   },
   {
     q: 'Pourquoi réserver en direct plutôt que sur Airbnb ou Booking ?',
@@ -33,15 +33,15 @@ export const HOME_FAQ: HomeFaqItem[] = [
   },
   {
     q: 'Quelle est la période d’ouverture ?',
-    a: 'La villa se loue de mai à novembre. Les mois de mai, juin, septembre et octobre offrent un très bon compromis : météo agréable, piscine chauffée, sites naturels et villages plus calmes, et des tarifs souvent plus doux qu’en plein été. Pour juillet et août, nous vous conseillons de réserver le plus tôt possible, ces semaines partant rapidement.',
+    a: 'La villa se loue toute l’année. Les mois de mai, juin, septembre et octobre offrent un très bon compromis : météo agréable, piscine chauffée, sites naturels, villages plus calmes, et des tarifs souvent plus doux qu’en plein été. Pour juillet et août, nous vous conseillons de réserver le plus tôt possible, ces semaines partant très rapidement.',
   },
   {
     q: 'Comment se passe l’arrivée et la remise des clés ?',
-    a: 'Vous êtes accueilli sur place par Laurence, qui vous remet les clés, vous présente la maison et reste joignable pendant toute la durée de votre séjour. Pas de boîte à clés ni de standard : un accueil par une personne qui connaît la villa et la région, et de bons conseils pour votre séjour.',
+    a: 'Vous êtes accueillis personnellement par notre concierge, qui vous remet les clés, vous présente la maison et reste joignable pendant toute la durée de votre séjour en cas de nécessité.',
   },
   {
     q: 'La villa est-elle adaptée aux familles avec enfants ?',
-    a: 'Tout à fait. Maison de plain-pied (pas d’escalier), jardin clos, aire de jeux, chambre enfants avec lits superposés, équipement bébé complet et piscine dans un espace clôturé : la villa est pensée pour les familles. Nos voyageurs soulignent régulièrement à quel point tout est prévu pour faciliter la vie avec des enfants.',
+    a: 'Tout à fait. Maison de plain-pied (pas d’escalier), jardin clos, aire de jeux, livres, jeux de société, chambre enfants avec lits superposés, équipement bébé complet et piscine sécurisée dans un espace clôturé : la villa est pensée pour les familles. Nos voyageurs soulignent régulièrement à quel point tout est prévu pour faciliter la vie avec des enfants.',
   },
   {
     q: 'Y a-t-il le WiFi, la climatisation et un parking ?',
