@@ -155,3 +155,24 @@ export const ARTICLE_CONVERSIONS: Record<string, ConversionInsert[]> = {
 export function getArticleConversions(slug: string): ConversionInsert[] {
   return ARTICLE_CONVERSIONS[slug] ?? [];
 }
+
+// Grappes thématiques du blog : quels articles sont les plus pertinents à
+// suggérer en fin de lecture (bloc « Poursuivez la lecture »). Comme pour les
+// encarts ci-dessus, c'est un choix éditorial — la proximité géographique ou
+// thématique entre deux guides ne se déduit pas de mots-clés communs (une
+// cascade et sa voisine à 500 m ne partagent pas forcément de vocabulaire) —
+// donc elle est encodée ici plutôt que calculée. `listPublishedArticles` reste
+// le filet de sécurité : un article qui n'a pas encore de frère déclaré, ou
+// dont un frère est dépublié, retombe sur les articles les plus récents.
+const ARTICLE_SIBLINGS: Record<string, string[]> = {
+  'cascade-moriani-guide': ['cascade-ucelluline-guide'],
+  'cascade-ucelluline-guide': ['cascade-moriani-guide'],
+  'marmites-ghisonaccia-guide': ['visiter-saint-florent'],
+  'visiter-saint-florent': ['marmites-ghisonaccia-guide'],
+  'visiter-porto-vecchio-ville-guide': ['plages-porto-vecchio-guide'],
+  'plages-porto-vecchio-guide': ['visiter-porto-vecchio-ville-guide'],
+};
+
+export function getArticleSiblings(slug: string): string[] {
+  return ARTICLE_SIBLINGS[slug] ?? [];
+}

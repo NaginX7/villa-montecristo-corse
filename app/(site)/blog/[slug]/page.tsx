@@ -4,7 +4,8 @@ import { getArticleBySlug, listPublishedArticles } from '@/lib/db/articles';
 import { getPricingConfig } from '@/lib/db/settings';
 import { priceFrom } from '@/lib/pricing';
 import { stripRichText } from '@/lib/richtext';
-import { truncateChars, type Block } from '@/lib/blog';
+import { truncateChars, type Article, type Block } from '@/lib/blog';
+import { getArticleSiblings } from '@/lib/blog-conversion';
 import { villaData } from '@/lib/content';
 import { ArticleTemplate } from '@/components/blog/ArticleTemplate';
 import { Footer } from '@/components/Footer';
@@ -64,9 +65,16 @@ export default async function ArticlePage({
   const isDraft = article.status !== 'published';
 
   // Articles frères pour le bloc « Poursuivez la lecture » (maillage interne).
-  const related = (await listPublishedArticles())
-    .filter((a) => a.slug !== article.slug)
-    .slice(0, 3);
+  // Les frères déclarés (même grappe thématique) passent en premier ; les
+  // articles les plus récents comblent les places restantes, pour ne jamais
+  // afficher un bloc à moitié vide si une grappe n'a qu'un seul frère.
+  const others = (await listPublishedArticles()).filter((a) => a.slug !== article.slug);
+  const siblingSlugs = getArticleSiblings(article.slug);
+  const siblings = siblingSlugs
+    .map((slug) => others.find((a) => a.slug === slug))
+    .filter((a): a is Article => Boolean(a));
+  const rest = others.filter((a) => !siblingSlugs.includes(a.slug));
+  const related = [...siblings, ...rest].slice(0, 3);
 
   const articleUrl = `${siteUrl}/blog/${article.slug}`;
 
