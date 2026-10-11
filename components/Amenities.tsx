@@ -18,7 +18,7 @@ export function Amenities() {
           </Reveal>
           <Reveal index={1}>
             <h2 className="mt-4 font-serif text-4xl text-ink sm:text-5xl">
-              Tout le confort, <em className="italic text-terracotta">rien en moins</em>
+              Tout le confort, <em className="italic text-terracotta">sans compromis</em>
             </h2>
           </Reveal>
         </div>

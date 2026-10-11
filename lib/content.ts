@@ -112,7 +112,7 @@ export const villaData = {
     {
       icon: 'pool',
       name: 'Piscine privée chauffée',
-      desc: 'Chauffée de mai à septembre, terrasse et transats, dans un jardin entièrement clos.',
+      desc: 'Chauffée de mai à septembre (possibilité de chauffe en dehors de ces périodes avec supplément), terrasse et transats, dans un jardin entièrement clos.',
     },
     {
       icon: 'bed',
@@ -122,7 +122,7 @@ export const villaData = {
     {
       icon: 'kitchen',
       name: 'Cuisine équipée & barbecue',
-      desc: 'Induction, four, lave-vaisselle, expresso. Pergola, table d’été et barbecue au jardin.',
+      desc: 'Plaque induction, four, micro-ondes, deux réfrigérateurs dont un avec congélation, lave-vaisselle, machine expresso. Pergola, table d’été et barbecue en terrasse.',
     },
     {
       icon: 'wifi',
@@ -142,12 +142,12 @@ export const villaData = {
     {
       icon: 'towel',
       name: 'Plain-pied & familles',
-      desc: 'Maison de plain-pied, linge de lit fourni, équipement bébé complet (lit, chaise haute, baignoire).',
+      desc: 'Maison de plain-pied, linge de lit fourni, linge de toilette en option, équipement bébé complet (lit pliant, chaise haute, baignoire, poussette canne, table à langer).',
     },
     {
       icon: 'concierge',
       name: 'Accueil sur place',
-      desc: 'Accueil par Laurence, animaux bienvenus, conseils sur la région. Réponse sous quelques heures.',
+      desc: 'Accueil personnalisé, animaux bienvenus, conseils sur la région. Réponse sous quelques heures.',
     },
   ] satisfies Amenity[],
 
