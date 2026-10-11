@@ -14,14 +14,14 @@ export function Host() {
           </Reveal>
           <Reveal index={1}>
             <h2 className="mt-4 font-serif text-4xl text-ink sm:text-5xl">
-              Une maison tenue <em className="italic text-terracotta">par des personnes</em>
+              Une villa gérée <em className="italic text-terracotta">par des particuliers</em>
             </h2>
           </Reveal>
           <Reveal index={2}>
             <p className="mt-6 leading-relaxed text-ink-mid">
               Pas de plateforme, pas de standard téléphonique : vous échangez
               directement avec les propriétaires, et vous êtes accueilli sur place par
-              quelqu’un qui connaît la villa et la région.
+              votre concierge attitrée.
             </p>
           </Reveal>
         </div>
